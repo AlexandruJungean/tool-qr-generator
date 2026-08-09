@@ -1,43 +1,61 @@
-# Product specification — QRMint
+# Product specification
 
-## Problem
+## Product
 
-Users need a trustworthy, fast, low-friction way to: Advanced QR generator with full customization, no account required for free downloads.
+**Working name:** QRMint
+**Category:** QR Generator
+**Domain:** `https://qr.alexjungean.com`
 
-Existing tools often combine ads, account walls, upload-to-unknown-server privacy risk, or stingy free limits.
+A customizable static QR generator with a fully local, account-free creation path.
 
-## Target users
+## User promise
 
-- Developers and marketers doing quick asset prep
-- Small businesses without desktop tooling installed
-- Visitors arriving from branded subdomain `qr.alexjungean.com` via portfolio / search
+> Create a QR code you can trust to scan.
 
-## Jobs to be done
+Copy must describe only behavior that is implemented and tested. Never invent
+traffic, user counts, testimonials, security certifications, file limits, or guarantees.
 
-1. Complete the primary task without creating an account
-2. Understand result quality immediately (preview / size delta / scan test)
-3. Export in the format they need
-4. Trust that files are not retained longer than necessary
+## Primary users
 
-## UX skeleton
+- A visitor who needs the core task immediately without creating an account.
+- A small business owner or developer who values a clean, understandable workflow.
+- A mobile visitor who must complete the task without a desktop-only control.
 
-Homepage = tool. Marketing copy stays secondary below or beside the action surface.
+## Required MVP behavior
 
-Primary CTA language should stay close to: “Mint beautiful QR codes.”
+1. Generate static QR payloads for URL, text, email, phone, SMS, Wi-Fi, and vCard.
+2. Update a large preview immediately as content or style changes.
+3. Configure foreground/background colors, error correction, dot/corner style, and quiet zone.
+4. Add an optional center logo and process it locally.
+5. Warn about low contrast, excessive logo coverage, or missing quiet zone.
+6. Export PNG and SVG without an account or watermark.
+7. Keep payloads and logos in browser memory only.
 
-## Free vs premium (planned)
+## Out of scope
 
-### Free (MVP)
+- Dynamic redirects, scan analytics, accounts, saved templates, batch CSV, or API access.
+- PDF export until print sizing and SVG embedding are tested.
+- Guaranteeing scanability under every print, camera, damage, or lighting condition.
 
-Homepage IS the tool: URL/text/wifi/vCard types, colors, styles, PNG/SVG export, no signup.
+## UX principles
 
-### Premium (later)
+- The homepage is the tool; do not bury it below a generic marketing hero.
+- One dominant action per state.
+- Explain privacy at the point where users select sensitive data/files.
+- Preserve user input through recoverable errors, but clear sensitive data when required.
+- Show exact, actionable errors instead of generic “Something went wrong.”
+- Do not require login for the MVP primary workflow.
 
-Dynamic QR codes, scan analytics, batch CSV generation, short URLs, API.
+## Required routes
 
-## Success metrics (post-launch)
+- `/` — complete static QR generator
+- `/privacy` — local payload/logo processing disclosure
+- `/terms` — acceptable use and no scanability guarantee
 
-- Task completion rate
-- Median time-to-first-download
-- Returning weekly users
-- Organic landing views for target queries: QR code generator, custom QR code, wifi QR code
+## Completion criteria
+
+- Each payload serializer creates a standards-compatible string.
+- Exported PNG and SVG represent the same payload and styling as the preview.
+- Automated tests cover Wi-Fi escaping and vCard line formatting.
+- Contrast and logo-size warnings are visible but do not falsely guarantee failure/success.
+- Payload and logo data remain local in static mode.

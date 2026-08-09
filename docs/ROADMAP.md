@@ -1,26 +1,35 @@
 # Roadmap
 
-## Now
+## Now — documentation foundation
 
-- [x] Private GitHub repo `tools-qr-generator`
-- [x] Local clone under `~/projects/tools-qr-generator`
-- [x] Planning docs + branding tokens + deployment notes
-- [ ] Phase 0 app scaffold (Next.js)
+- [x] Private GitHub repository `AlexandruJungean/tool-qr-generator`
+- [x] WSL folder `~/projects/tool-qr-generator`
+- [x] SSH `origin`
+- [x] Product, architecture, security, branding, SEO, testing, and deployment plans
+- [x] Dedicated `START-PROMPT.md`
+- [ ] Next.js application scaffold
 
-## Next
+## Next — MVP
 
-- [ ] MVP features: Homepage IS the tool: URL/text/wifi/vCard types, colors, styles, PNG/SVG export, no signup.
-- [ ] Netlify production domain `qr.alexjungean.com`
-- [ ] Basic analytics
+- [ ] Generate static QR payloads for URL, text, email, phone, SMS, Wi-Fi, and vCard.
+- [ ] Update a large preview immediately as content or style changes.
+- [ ] Configure foreground/background colors, error correction, dot/corner style, and quiet zone.
+- [ ] Add an optional center logo and process it locally.
+- [ ] Warn about low contrast, excessive logo coverage, or missing quiet zone.
+- [ ] Export PNG and SVG without an account or watermark.
+- [ ] Keep payloads and logos in browser memory only.
+
+## Release
+
+- [ ] Netlify preview validated
+- [ ] Required automated checks pass
+- [ ] Security/privacy claims verified
+- [ ] Production services provisioned with approval
+- [ ] `qr.alexjungean.com` DNS and TLS verified
+- [ ] Search Console/sitemap configured for indexable routes
 
 ## Later
 
-- [ ] Dynamic QR codes, scan analytics, batch CSV generation, short URLs, API.
-- [ ] Public README polish / Product Hunt soft launch
-- [ ] Optional dedicated `.app` domain if organic demand justifies brand split
-
-## Non-goals this quarter
-
-- Shared auth platform across all tools
-- Mobile native apps
-- Guaranteeing unlimited server-side video at zero cost
+- [ ] Dynamic redirects, scan analytics, accounts, saved templates, batch CSV, or API access.
+- [ ] PDF export until print sizing and SVG embedding are tested.
+- [ ] Guaranteeing scanability under every print, camera, damage, or lighting condition.
