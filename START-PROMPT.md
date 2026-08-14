@@ -8,7 +8,8 @@ Copy everything below the separator into a new Cursor conversation opened from
 You are implementing **QRMint (QR Generator)** in the private repository
 `tool-qr-generator`, located at `~/projects/tool-qr-generator` in Ubuntu/WSL.
 
-Goal: Build the complete static QR generator MVP with local payload/logo handling and trustworthy exports.
+Goal: complete **Phase 0 only**. Establish and test the serializer and security
+boundaries; do not build the complete generator UI or begin a deployment phase.
 
 Before changing files, read in full:
 
@@ -16,74 +17,111 @@ Before changing files, read in full:
 2. `IMPLEMENTATION-PLAN.md`
 3. every file under `docs/`
 
-Treat them as the approved scope and source of truth. If code and docs diverge,
-identify the evidence and make the smallest defensible correction; do not silently
-broaden the product.
+Treat them as the approved source of truth. Inspect and report pre-existing
+changes before editing. If code and docs diverge, show the evidence and make the
+smallest defensible correction; do not silently broaden the product.
 
-Hard platform constraints:
+Non-negotiable runtime contract:
 
-- Next.js App Router + React + TypeScript + Tailwind CSS
-- Netlify for deploy/previews
-- Supabase for database/auth only where this MVP plan requires it
-- Cloudflare R2 for object storage only where this MVP plan requires it
-- Git origin remains SSH: `git@github.com:AlexandruJungean/tool-qr-generator.git`
-- Production domain: `https://qr.alexjungean.com`
-- Use current stable dependencies installed through npm; do not invent versions
-- Before implementing Supabase behavior, verify current official Supabase docs
-- RLS on every table in an exposed schema; secret/service keys remain server-only
-- Do not provision paid resources, alter DNS, or mutate a remote Supabase project
-  without explicit user authorization
+- The generator is 100% browser-local and uses same-origin bundled assets only.
+- Tool routes have no analytics, telemetry, third-party scripts, uploads,
+  storage calls, server generation, runtime API calls, or other network egress.
+- Payloads, logos, previews, and exports remain in browser memory only.
+- Supabase, Cloudflare R2, storage, dynamic destinations, accounts, and server
+  generation are outside the MVP.
 
-Branding requirements:
+Canonical serializer names and rules:
 
-- Match alexjungean.com: backgrounds `#222222` / `#181818`, primary brand `#678b9e`,
-  Clash Display headings, Inter body text, restrained product accent `#F43F5E`
-- The homepage is the tool—not a generic marketing page
-- Responsive and keyboard-accessible; target WCAG 2.2 AA
-- Every public page must show exactly “Developed by Alexandru Jungean”, with
-  “Alexandru Jungean” linked to `https://alexjungean.com`, opening in a new tab
-  with `rel="noopener noreferrer"`; copy the required JSX from
-  `docs/FOOTER-REQUIREMENT.md` and test it
+- Normalize every user-provided Unicode string to NFC before
+  serializer-specific validation, canonicalization, and escaping.
+- **URL** requires an explicit scheme, allows only `https:` and `http:`, and
+  emits the canonical serialization from the browser's WHATWG `URL` parser.
+- **Text** emits normalized plain text as UTF-8.
+- **Email** emits an RFC 6068 `mailto:` URI with UTF-8 percent-encoding where
+  required.
+- **Phone** emits an RFC 3966 `tel:` URI; prefer global numbers and require
+  `phone-context` for local numbers.
+- **SMS** emits an RFC 5724 `sms:` URI; recipients follow RFC 3966 and the
+  optional body is UTF-8 percent-encoded.
+- **Wi-Fi** emits the documented de-facto ZXing `WIFI:` dialect, not an RFC.
+  Escape literal `\`, `;`, `,`, `"`, and `:` as `\\`, `\;`, `\,`, `\"`, and
+  `\:`; emit applicable fields deterministically in `T`, `S`, `P`, `H` order
+  and terminate with `;;`.
+- **vCard 4.0** emits RFC 6350 UTF-8 with CRLF line endings, required value
+  escaping, and lines folded at no more than 75 octets without splitting a
+  UTF-8 sequence; continuation lines begin with one space.
 
-Approved MVP:
+Logo and SVG boundary:
 
-- Generate static QR payloads for URL, text, email, phone, SMS, Wi-Fi, and vCard.
-- Update a large preview immediately as content or style changes.
-- Configure foreground/background colors, error correction, dot/corner style, and quiet zone.
-- Add an optional center logo and process it locally.
-- Warn about low contrast, excessive logo coverage, or missing quiet zone.
-- Export PNG and SVG without an account or watermark.
-- Keep payloads and logos in browser memory only.
+- Logo input is raster-only JPEG, PNG, or WebP.
+- Validate the file signature independently of extension and declared media
+  type; enforce documented byte, width, height, and total-pixel limits; decode
+  locally; then re-encode before use.
+- Reject AVIF, SVG, malformed, mismatched, and oversized input.
+- Generated SVG may contain only QR geometry and embedded re-encoded raster
+  data. It must contain no script, event handler, external reference,
+  `foreignObject`, user markup, or uploaded SVG content.
 
-Explicitly out of scope:
+Scan-compatibility contract:
 
-- Dynamic redirects, scan analytics, accounts, saved templates, batch CSV, or API access.
-- PDF export until print sizing and SVG embedding are tested.
-- Guaranteeing scanability under every print, camera, damage, or lighting condition.
+- Enforce a quiet zone of at least four modules.
+- Contrast and logo-coverage warnings are deterministic heuristics, not proof
+  of success or failure.
+- Never promise scanability. Independent decode tests and representative
+  physical device/print checks remain later release gates.
 
+Phase 0 authorized work:
 
+1. Scaffold the local Next.js App Router + React + strict TypeScript + Tailwind
+   foundation using current stable npm dependencies. Create `package-lock.json`
+   and verify it matches `package.json`; do not stage, commit, or push it
+   without explicit user authorization.
+2. Add local lint, typecheck, unit/integration test, browser-test, and production
+   build scripts. Do not add CI or workflow files.
+3. Implement typed serializers independently of presentation controls and add
+   golden tests for every rule above, including NFC normalization and hostile
+   inputs.
+4. Implement the signature/bounds/decode/re-encode logo boundary and hostile
+   input tests.
+5. Implement the restricted SVG output model and tests proving prohibited
+   content cannot enter generated output.
+6. Implement and test the minimum quiet zone plus deterministic contrast and
+   logo-coverage calculations.
+7. Add a minimal testable tool-route boundary sufficient to prove that only
+   same-origin bundled assets load and no runtime network egress occurs; do not
+   proceed to the full generator experience.
+8. Run every available local check and production build, then update
+   `docs/CURRENT-STATE.md` and `docs/ROADMAP.md` with exact evidence and the
+   remaining Phase 1 gate.
 
-Work autonomously through the local MVP while staying inside this scope:
+Phase 0 exit gate:
 
-1. Inspect the repository and report any pre-existing changes before editing.
-2. Scaffold the app with strict TypeScript, lint, typecheck, Vitest, Playwright,
-   Tailwind, metadata, robots/sitemap, environment validation, and Netlify support.
-3. Implement the shared portfolio-aligned shell and mandatory footer.
-4. Build one end-to-end vertical path first, then complete the approved MVP.
-5. Add product-specific validation, safe error handling, loading/progress states,
-   unit/component tests, and at least one relevant E2E happy path plus failure path.
-6. Verify privacy/security claims with tests and browser/network evidence.
-7. Run lint, typecheck, tests, E2E where environment permits, and production build.
-8. Update `docs/CURRENT-STATE.md` and `docs/ROADMAP.md` with exact evidence,
-   remaining limitations, setup commands, and next step.
+- All serializer, Unicode, logo, SVG-output, warning, and privacy-boundary
+  decisions are implemented rather than left as TODOs.
+- Their tests, lint, typecheck, and production build pass.
+- The evidence and exact installed versions are recorded.
 
-Do not add premium features, payments, fake testimonials/statistics, unimplemented
-SEO claims, or unrelated refactors. Do not commit secrets or user-generated data.
-If credentials are unavailable, implement local adapters/migrations and document the
-exact blocked remote step instead of faking it.
+Stop after that gate. Do not implement the full MVP UI, activate
+`netlify.toml`, add `.github`, create CI/CD or deployment automation, link
+Netlify, provision remote resources, alter DNS, deploy, commit, or push unless
+the user gives a separate explicit instruction.
 
-At completion, summarize changed files, commands and results, privacy/security
-evidence, and any remaining blocker. Do not create a Git commit unless I explicitly
-ask for one in that conversation.
+Branding that applies to any Phase 0 shell:
+
+- Match alexjungean.com: backgrounds `#222222` / `#181818`, primary brand
+  `#678b9e`, Clash Display headings, Inter body text, and restrained product
+  accent `#F43F5E`.
+- Use self-hosted same-origin font assets only.
+- Be responsive and keyboard-accessible; target WCAG 2.2 AA.
+- Every public page must satisfy `docs/FOOTER-REQUIREMENT.md`.
+
+Do not add AVIF/SVG input, analytics, telemetry, storage, Supabase, R2, dynamic
+destinations, server generation, premium features, payments, fake claims,
+unimplemented SEO claims, or unrelated refactors. Do not commit secrets,
+environment values, generated output, or user data.
+
+At completion, summarize changed files, local commands and results,
+privacy/security evidence, and blockers. Do not create a Git commit unless the
+user explicitly asks for one in that conversation.
 
 ---
