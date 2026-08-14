@@ -1,6 +1,12 @@
 # Testing and quality
 
-## Required scripts
+## Current status
+
+No package manifest, lockfile, application source, test configuration, or test
+suite exists. The script names below are a Phase 0 contract, not runnable
+commands in the current tree. CI is intentionally absent.
+
+## Phase 0 script contract
 
 ```json
 {
@@ -16,27 +22,101 @@
 
 Install current stable tools through npm; the snippet defines command names, not versions.
 
-## Test pyramid
+## Canonical serializer matrix
 
-- Unit: serializers, validators, token/crypto helpers, calculations, and registries.
-- Component: inputs, errors, keyboard flow, result state, and footer contract.
-- Integration: browser/server/storage/database boundaries with safe test fixtures.
-- E2E: one happy path plus expired/invalid/failure behavior appropriate to the product.
+Every user-provided string is normalized to NFC before
+serializer-specific validation, canonicalization, and escaping. Golden and
+negative tests cover:
 
-## Product acceptance cases
+- **URL** — an explicit scheme is required; only `https:` and `http:` pass;
+  canonical WHATWG `URL` serialization is exact; unsupported, obfuscated,
+  malformed, and control-character cases fail.
+- **Text** — normalized UTF-8 content is preserved exactly.
+- **Email** — RFC 6068 `mailto:` recipient, subject, and body encoding.
+- **Phone** — RFC 3966 `tel:` global form and local form with required
+  `phone-context`.
+- **SMS** — RFC 5724 `sms:` recipient syntax and optional percent-encoded UTF-8
+  body.
+- **Wi-Fi** — the de-facto ZXing `WIFI:` dialect, explicitly not an RFC.
+  Fixtures separately exercise literal `\`, `;`, `,`, `"`, and `:` escaping as
+  `\\`, `\;`, `\,`, `\"`, and `\:`, deterministic `T`, `S`, `P`, `H` order,
+  optional fields, and terminal `;;`.
+- **vCard 4.0** — RFC 6350 `BEGIN`/`VERSION:4.0`/`END` framing, UTF-8, CRLF
+  including the final line ending, property-aware backslash/comma/newline/
+  semicolon escaping, and folding at no more than 75 octets with one-space
+  continuation and no split UTF-8 sequence.
 
-- Each payload serializer creates a standards-compatible string.
-- Exported PNG and SVG represent the same payload and styling as the preview.
-- Automated tests cover Wi-Fi escaping and vCard line formatting.
-- Contrast and logo-size warnings are visible but do not falsely guarantee failure/success.
-- Payload and logo data remain local in static mode.
+Use composed/decomposed Unicode pairs, non-ASCII multi-byte boundary cases,
+empty values, size limits, delimiters, percent signs, CR/LF, and bidi/control
+characters where relevant.
 
-## Cross-project release checks
+## Logo and export security matrix
+
+- Accept valid JPEG, PNG, and WebP signatures only.
+- Reject extension/media-type spoofing, malformed/truncated files,
+  multi-format/polyglot cases, AVIF, SVG, and every unsupported format.
+- Enforce byte bounds before decode and width, height, and total-pixel bounds
+  before rendering.
+- Prove accepted files are locally decoded and re-encoded and source metadata
+  and untrusted original bytes are not copied into output.
+- Prove preview, PNG, and SVG encode the same normalized payload and selected
+  style.
+- Parse generated SVG independently and allow only generated QR geometry plus
+  embedded re-encoded raster data.
+- Fail on scripts, event handlers, external references, `foreignObject`, user
+  markup, uploaded SVG content, or an unexpected element/attribute.
+- Revoke temporary object URLs and release large buffers.
+
+## Warning and scan-compatibility matrix
+
+- A quiet zone below four modules is impossible in models, controls, previews,
+  and exports.
+- Contrast and logo-coverage warning thresholds are deterministic, boundary
+  tested, and versioned with their fixtures.
+- Warning copy identifies the result as a heuristic and never claims certain
+  success or failure.
+- An independent decoder—not the encoder under test—recovers representative
+  URL, Text, Email, Phone, SMS, Wi-Fi, and vCard 4.0 payloads from PNG and SVG.
+- Representative physical phones and print outputs pass a documented manual
+  matrix before release.
+
+Independent decode and physical checks are release gates, not universal scan
+guarantees.
+
+## Privacy and network matrix
+
+- Tool routes load only same-origin bundled document, script, style, font, and
+  image assets.
+- Browser interception fails every analytics, telemetry, error-reporting,
+  third-party-script, API, upload, storage, beacon, WebSocket, EventSource, or
+  other runtime request.
+- Assert that payloads, logo bytes, derived fingerprints/metadata, previews,
+  and exports never appear in URLs, headers, bodies, beacons, console output,
+  or logs.
+- Assert reset/navigation releases in-memory data as designed and no cookie,
+  local/session storage, or IndexedDB persistence is introduced.
+
+## Test layers
+
+- Unit: normalizers, serializers, validators, limits, warning calculations,
+  geometry, and safe SVG model/serialization.
+- Integration: local image decode/re-encode, encoder/independent decoder, and
+  PNG/SVG parity with safe fixtures.
+- Component: inputs, exact errors, warning copy, keyboard flow, result state,
+  and footer contract.
+- E2E: representative happy/failure paths, browser memory behavior, and strict
+  network interception.
+
+## Release checks
 
 - Chromium, Firefox, and WebKit coverage for browser-dependent features.
 - Mobile viewport and keyboard-only workflow.
 - Automated accessibility scan plus manual focus/order review.
 - No unexpected console errors, hydration errors, or failed network calls.
-- Production build and Netlify preview succeed.
+- Build once, run automated checks against that exact immutable artifact, and
+  retain its identity through preview and production promotion.
+- Do not automate production until a verified Netlify mechanism promotes the
+  exact tested artifact without rebuilding.
 - Security headers and indexing directives match route sensitivity.
 - Footer link contract passes.
+- Independent decoder and representative physical phone/print gates pass.
