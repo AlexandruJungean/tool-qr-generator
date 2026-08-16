@@ -27,6 +27,7 @@ artifacts/
 !.env.example
 
 # local tooling / operating systems
+.netlify/
 .cache/
 .DS_Store
 Thumbs.db

@@ -62,8 +62,8 @@
 
 - [ ] Re-run privacy interception on WebKit once host libraries are installed.
 - [ ] Representative physical phones and print outputs pass documented checks.
-- [ ] Deploy a Netlify preview and verify headers/metadata only with explicit
-      approval.
+- [x] Deploy a Netlify draft, verify headers/metadata, and publish that same
+      deploy identity without rebuilding.
 - [ ] Complete the remaining manual accessibility review beyond automated axe
       and the keyboard happy path.
 
@@ -75,11 +75,11 @@
 - [ ] Accessibility, responsive, hostile-input, privacy, and browser matrices
       pass, including WebKit.
 - [x] Build once, test the exact immutable local artifact, and record its
-      identity. Netlify deploy identity is still missing.
-- [ ] Verify a current Netlify mechanism can promote that exact tested artifact
-      without rebuilding; automation remains blocked until this is proven.
-- [ ] Validate a Netlify preview, then configure production DNS/TLS only with
-      explicit approval.
+      identity.
+- [x] Rehearse official `restoreSiteDeploy` / Publish Deploy without rebuilding.
+      Git-linked release automation remains absent.
+- [x] Custom domain `qr.alexjungean.com` is attached on existing Netlify DNS
+      and serves the published deploy.
 
 Warnings, decoder results, and physical checks reduce known compatibility risk;
 none guarantees a scan.

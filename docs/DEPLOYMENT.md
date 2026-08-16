@@ -2,10 +2,11 @@
 
 ## Current status
 
-Deployment is blocked. The application, lockfile, and local test suite exist,
-but there is no linked Netlify site or verified promotion procedure.
-`netlify.toml` is comment-only and intentionally non-runnable. CI and
-deployment workflows are intentionally absent.
+A Netlify site exists (`qrmint-134`) and the first deploy is published at
+`https://qr.alexjungean.com`. `netlify.toml` remains comment-only; the official
+Next.js Runtime applied automatically. Promotion without rebuild was rehearsed
+with `restoreSiteDeploy` on deploy `6a81c9d178a7e7479d7dba78`. CI and Git-linked
+auto-publish remain absent. Physical checks and WebKit are still open.
 
 ## Environments
 
@@ -66,11 +67,10 @@ Do not provision remote services or add dormant credentials/placeholders.
 
 ## DNS
 
-Add the `qr` subdomain in Cloudflare only after the
-exact-artifact promotion procedure and production site are verified. Follow
-Netlify's current custom-domain target; do not guess a CNAME. Obtain explicit
-authorization before changing DNS, then verify TLS and canonical redirects
-after propagation.
+`alexjungean.com` is already on Netlify DNS (NS1). The `qr` hostname is a
+managed `NETLIFY` record pointing at `qrmint-134.netlify.app`. Do not add a
+parallel Cloudflare CNAME unless nameservers leave Netlify. Do not guess a
+different target. TLS uses the existing `*.alexjungean.com` certificate.
 
 ## Release and rollback evidence
 
