@@ -2,7 +2,7 @@
 
 **Repository:** `tool-qr-generator`
 **Production domain:** `https://qr.alexjungean.com`
-**Status:** approved plan; implementation not started
+**Status:** Phase 0 complete; Phase 1 not started
 **Last updated:** 2026-08-16
 
 ## 1. Product decision

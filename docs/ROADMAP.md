@@ -1,6 +1,6 @@
 # Roadmap
 
-## Now — documentation/configuration foundation
+## Now — Phase 0 trust-boundary gate
 
 - [x] Private GitHub repository `AlexandruJungean/tool-qr-generator`
 - [x] WSL folder `~/projects/tool-qr-generator`
@@ -13,30 +13,24 @@
 - [x] Phase-0-only `START-PROMPT.md`
 - [x] Comment-only, intentionally non-runnable `netlify.toml`
 - [x] CI intentionally absent; no `.github` directory
-
-## Next — Phase 0 trust-boundary gate
-
-- [ ] Add the Next.js/TypeScript/Tailwind scaffold, package manifest, lockfile,
-      and local quality scripts.
-- [ ] Implement NFC normalization and the seven canonical serializers:
-      URL (`https:`/`http:` allowlist plus canonicalization), Text, RFC 6068
-      Email, RFC 3966 Phone, RFC 5724 SMS, de-facto ZXing Wi-Fi, and RFC 6350
-      vCard 4.0.
-- [ ] Implement all five ZXing Wi-Fi escapes and RFC 6350 UTF-8, CRLF,
-      escaping, and octet-safe folding.
-- [ ] Implement signature-validated, byte/dimension/pixel-bounded local
-      JPEG/PNG/WebP decode and re-encode; reject AVIF and SVG input.
-- [ ] Restrict generated SVG to QR geometry and embedded re-encoded raster data.
-- [ ] Enforce a quiet zone of at least four modules and implement deterministic
-      contrast/logo-coverage warning heuristics.
-- [ ] Prove that tool routes use same-origin bundled assets only with no
-      analytics, telemetry, third-party scripts, or runtime network egress.
-- [ ] Pass all Phase 0 tests, lint, typecheck, and production build and record
-      the evidence.
+- [x] Next.js/TypeScript/Tailwind scaffold, package manifest, lockfile, and
+      local quality scripts
+- [x] NFC normalization and the seven canonical serializers
+- [x] All five ZXing Wi-Fi escapes and RFC 6350 UTF-8, CRLF, escaping, and
+      octet-safe folding
+- [x] Signature-validated, byte/dimension/pixel-bounded local JPEG/PNG/WebP
+      decode and re-encode; AVIF and SVG input rejected
+- [x] Generated SVG restricted to QR geometry and embedded re-encoded raster
+      data
+- [x] Quiet zone of at least four modules and deterministic contrast /
+      logo-coverage warning heuristics
+- [x] Tool-route same-origin / no-egress proof on Chromium and Firefox
+- [x] Phase 0 lint, typecheck, unit tests, and production build passed and
+      recorded in `docs/CURRENT-STATE.md`
 
 Do not begin the full MVP until every Phase 0 item above passes.
 
-## Then — browser-local MVP
+## Next — Phase 1 vertical MVP
 
 - [ ] Build the generator UI for URL, Text, Email, Phone, SMS, Wi-Fi, and
       vCard 4.0.
@@ -46,6 +40,8 @@ Do not begin the full MVP until every Phase 0 item above passes.
 - [ ] Add optional locally processed JPEG/PNG/WebP center logos.
 - [ ] Export PNG and restricted SVG without an account or watermark.
 - [ ] Keep all user data and generated output in browser memory.
+- [ ] Re-run privacy interception against the working generator, including
+      WebKit once host libraries are installed.
 
 ## Release gates
 
