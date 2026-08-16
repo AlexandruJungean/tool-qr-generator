@@ -107,3 +107,14 @@ Every public page must render:
 > Developed by [Alexandru Jungean](https://alexjungean.com)
 
 The exact implementation contract is in `docs/FOOTER-REQUIREMENT.md`.
+
+## First-page efficiency contract
+
+`/` opens with the URL field focused and a high-contrast QR preview beside
+it (below it on mobile). Typing or pasting a valid URL updates the preview
+automatically. **Download PNG** is the primary action. **Customize** opens
+colors, style, logo, and expert controls without leaving the page.
+
+Payload-type switching remains compact and immediately available. The full
+normative contract is in
+[`docs/UX-AND-INTERACTION.md`](docs/UX-AND-INTERACTION.md).

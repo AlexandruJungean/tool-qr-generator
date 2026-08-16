@@ -47,3 +47,11 @@ the relevant control. Never use fear-based privacy copy.
 
 The exact, non-optional implementation is defined in
 [FOOTER-REQUIREMENT.md](FOOTER-REQUIREMENT.md).
+
+## Progressive disclosure and visual hierarchy
+
+Desktop uses input left/preview right; mobile uses input, preview, then a
+visible export action. The compact payload selector remains near the input.
+**Customize** opens in-place or as an accessible mobile sheet without hiding
+the preview. High-contrast QR defaults take precedence over dark-theme visual
+consistency inside the code itself.

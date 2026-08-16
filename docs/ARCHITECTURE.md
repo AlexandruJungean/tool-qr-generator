@@ -116,3 +116,15 @@ Adapt the structure to the actual scaffold; do not add empty abstraction layers.
 Analytics, telemetry, storage, Supabase, R2, dynamic destinations, server
 generation, AVIF/SVG input, and remote font/script/CDN assets are outside the
 MVP architecture.
+
+## Interaction performance boundary
+
+Serializer modules remain independent of React controls. URL/text input is
+debounced before encoding so keystrokes do not queue unbounded work. A stale
+encode result may never replace a newer payload. The default serializer and
+preview load with the tool; logo decoding and customization/export helpers
+may load only when their controls are opened.
+
+The URL fragment, payload, logo, preview, and exports stay local. Changing
+type clears incompatible fields according to the UX contract, revokes logo/
+export object URLs when discarded, and never triggers a network request.

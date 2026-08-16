@@ -124,4 +124,17 @@ At completion, summarize changed files, local commands and results,
 privacy/security evidence, and blockers. Do not create a Git commit unless the
 user explicitly asks for one in that conversation.
 
+First-page efficiency contract to preserve while completing Phase 0:
+
+- Phase 1 `/` will focus URL input, create a debounced live preview without a
+  Generate click, and expose Download PNG as the primary action.
+- Payload type remains directly changeable. Customize is closed by default
+  and contains color/style/logo; expert correction/quiet-zone controls stay
+  secondary and cannot reduce the four-module minimum.
+- Treat `#181818`/`#FFFFFF`, `M` without logo, `H` with logo, and 1024×1024
+  PNG as proposed defaults that must pass Phase 0/physical decode evidence,
+  not guarantees.
+- Do not build the complete Phase 1 UI in this prompt. Keep
+  `docs/UX-AND-INTERACTION.md`, serializers, warnings, and tests consistent.
+
 ---

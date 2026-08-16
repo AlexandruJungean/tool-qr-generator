@@ -120,3 +120,17 @@ guarantees.
 - Security headers and indexing directives match route sensitivity.
 - Footer link contract passes.
 - Independent decoder and representative physical phone/print gates pass.
+
+## First-page efficiency acceptance suite
+
+- URL input is the first useful focus and remains visible above the fold on
+  360×800 and 1366×768 viewports.
+- Pasting a valid explicit HTTP(S) URL creates one debounced preview without
+  a Generate click or network request.
+- Invalid input never exports the last valid payload as if it were current.
+- Customize is closed initially, keyboard operable, and preserves preview.
+- Proposed default design/EC/export settings pass independent decoder tests;
+  logo insertion surfaces the `H` change and heuristic warning.
+- Payload-type switching, Wi-Fi/vCard progressive fields, reset, PNG/SVG
+  export, and the mobile sticky export action are keyboard/screen-reader tested.
+- Rapid input proves stale encode jobs cannot win.

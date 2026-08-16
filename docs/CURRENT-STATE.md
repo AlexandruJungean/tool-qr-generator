@@ -29,3 +29,10 @@ Verified repository facts:
 boundaries are implemented and all Phase 0 checks pass. Documentation
 completion does not mean the MVP is implemented or that any generated code is
 guaranteed to scan.
+
+## Interaction contract status
+
+URL-first live generation, proposed safe defaults, payload switching, and
+progressive customization are documented in
+`docs/UX-AND-INTERACTION.md`. Proposed defaults remain subject to the
+existing independent decode and physical release gates. No full UI exists.

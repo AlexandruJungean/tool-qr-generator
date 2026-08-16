@@ -68,3 +68,11 @@ none guarantees a scan.
 - AVIF/SVG logo input, analytics, telemetry, storage, Supabase, Cloudflare R2,
   dynamic destinations, server generation, accounts, saved templates, batch
   CSV, API access, and PDF export.
+
+## Interaction-efficiency gates
+
+- [x] Document URL-first live generation and progressive customization.
+- [ ] Validate proposed default colors, error correction, logo behavior, and
+  1024×1024 export through decoder/physical gates.
+- [ ] Prove above-fold input, debounce/stale-job handling, mobile export,
+  keyboard flow, and customization disclosure.

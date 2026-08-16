@@ -30,3 +30,11 @@ Avoid duplicating portfolio case-study copy on the tool.
 - Tool pages solve the query first; supporting copy follows the functional UI.
 - Cross-link to `alexjungean.com` through the required footer and, when useful, a
   clearly labeled suite/about link.
+
+## Tool-first content hierarchy
+
+The URL input, live preview, and primary export action occupy the first
+viewport. Explanatory content follows. Future payload-type pages may be
+indexed only when they open the same working generator preselected for that
+type; template-only pages are prohibited. No metadata may include payload or
+logo data.

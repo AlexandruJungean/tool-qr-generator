@@ -3,7 +3,7 @@
 **Repository:** `tool-qr-generator`
 **Production domain:** `https://qr.alexjungean.com`
 **Status:** approved plan; implementation not started
-**Last updated:** 2026-08-14
+**Last updated:** 2026-08-16
 
 ## 1. Product decision
 
@@ -169,3 +169,23 @@ Additional release requirements:
 - No secrets, generated output, user files, or local environment values are committed.
 - CI remains intentionally absent until the activation gates in
   `docs/CI-CD-IMPLEMENTATION-GUIDE.md` are satisfied.
+
+## 10. First-page interaction contract
+
+- `/` defaults to URL mode and focuses its URL field. A valid typed/pasted
+  value produces a debounced live preview without a Generate click.
+- The payload-type selector remains compact and accessible so URL, Text,
+  Email, Phone, SMS, Wi-Fi, and vCard can be changed directly.
+- Default design is high contrast: `#181818` foreground, `#FFFFFF`
+  background, square modules/corners, and a four-module quiet zone.
+- Error correction starts at `M` without a logo. Adding a logo raises the
+  proposed setting to `H` with an explicit visible notice; decode/physical
+  evidence remains the release gate.
+- **Download PNG** uses a 1024×1024 proposed default. SVG and alternate
+  resolution are available from the export control.
+- **Customize** is closed by default and opens color, module/corner style,
+  and logo controls. Expert error-correction/quiet-zone controls remain
+  secondary and cannot reduce the quiet zone below four modules.
+
+See `docs/UX-AND-INTERACTION.md` for invalid-state, mobile, keyboard, reset,
+warning, and performance behavior.

@@ -120,3 +120,19 @@ validation, canonicalization, and escaping.
   egress on tool routes.
 - Independent decode and representative physical device/print release gates
   pass without being described as guarantees.
+
+## First-page efficiency contract
+
+Default quick path: **focus URL field → type/paste an explicit HTTP(S) URL →
+live QR preview → Download PNG**. There is no Generate button for valid
+input. Missing/unsupported schemes show an inline correction instead of
+silently rewriting the payload.
+
+The payload selector is visible but compact. **Customize** is closed by
+default and contains color, style, and logo controls; advanced error
+correction and quiet-zone controls are secondary. vCard/Wi-Fi show required
+fields first and optional fields through progressive disclosure.
+
+Proposed defaults (`#181818`/`#FFFFFF`, four-module quiet zone, `M` without
+logo, `H` with logo, 1024×1024 PNG) must pass the documented independent
+decode and physical release gates. Warnings remain heuristics.
