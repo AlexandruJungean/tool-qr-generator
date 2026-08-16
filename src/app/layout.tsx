@@ -25,6 +25,21 @@ export const metadata: Metadata = {
     siteName: "QRMint",
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "QRMint — QR Generator",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "QRMint — QR Generator",
+    description:
+      "Create a static QR code in the browser with standards-aware formatting. Scan success is not guaranteed.",
+    images: ["/og.png"],
   },
   robots: {
     index: true,

@@ -5,7 +5,7 @@ A customizable static QR generator with a fully local, account-free creation pat
 **Planned URL:** <https://qr.alexjungean.com>
 **Local WSL path:** `~/projects/tool-qr-generator`
 **GitHub:** `git@github.com:AlexandruJungean/tool-qr-generator.git`
-**Status:** Phase 2 local hardening complete; WebKit, physical checks, and Netlify remain
+**Status:** Phase 2 local hardening and release-prep complete; WebKit, physical checks, and Netlify remain
 
 > Create a QR code with standards-aware formatting and verification guidance.
 

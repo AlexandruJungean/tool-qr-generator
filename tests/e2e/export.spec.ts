@@ -1,0 +1,73 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Download } from "@playwright/test";
+import jsQR from "jsqr";
+import { decodePng, readPngSize } from "@/lib/images/png";
+import { rasterizeModules } from "@/lib/qr/raster";
+import { pngFixture } from "../helpers/images";
+import { parseModulesFromRestrictedSvg } from "../helpers/svg-modules";
+
+async function downloadBytes(download: Download): Promise<Uint8Array> {
+  const path = await download.path();
+  if (!path) {
+    throw new Error("Download path is missing.");
+  }
+  return new Uint8Array(await readFile(path));
+}
+
+test.describe("exports and logo", () => {
+  test("Download PNG and SVG recover the typed URL", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/export-ui");
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
+    await page.locator("#export-size").selectOption("512");
+
+    const pngDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download PNG" }).click();
+    const pngFile = await pngDownload;
+    expect(pngFile.suggestedFilename()).toBe("qrmint.png");
+    const pngBytes = await downloadBytes(pngFile);
+    expect(readPngSize(pngBytes)).toEqual({ width: 512, height: 512 });
+    const pngImage = decodePng(pngBytes);
+    const pngDecoded = jsQR(
+      new Uint8ClampedArray(pngImage.data),
+      pngImage.width,
+      pngImage.height,
+      { inversionAttempts: "attemptBoth" },
+    );
+
+    const svgDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download SVG" }).click();
+    const svgFile = await svgDownload;
+    expect(svgFile.suggestedFilename()).toBe("qrmint.svg");
+    const svgText = new TextDecoder().decode(await downloadBytes(svgFile));
+    const recovered = parseModulesFromRestrictedSvg(svgText);
+    const raster = rasterizeModules(
+      recovered.modules,
+      recovered.quietZoneModules,
+    );
+    const svgDecoded = jsQR(raster.data, raster.width, raster.height);
+    expect(svgDecoded?.data).toBe("https://example.com/export-ui");
+    expect(pngDecoded?.data).toBe("https://example.com/export-ui");
+  });
+
+  test("adding a PNG logo raises error correction to H with a visible notice", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/logo-ui");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible();
+    await page.locator("summary", { hasText: "Customize" }).click();
+    await page.locator("#qr-logo").setInputFiles({
+      name: "logo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(pngFixture(16, 16)),
+    });
+    await expect(
+      page.getByText(/error correction was raised to h/i),
+    ).toBeVisible();
+    await page.locator("summary", { hasText: "Expert controls" }).click();
+    await expect(page.locator("#qr-ecc")).toHaveValue("H");
+    await page.getByRole("button", { name: "Remove logo" }).click();
+    await expect(page.getByRole("button", { name: "Remove logo" })).toHaveCount(0);
+  });
+});

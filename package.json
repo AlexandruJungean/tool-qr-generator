@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "og:generate": "vitest run tests/unit/export/og-image.test.ts",
+    "artifact:record": "node scripts/record-artifact.mjs"
   },
   "dependencies": {
     "jpeg-js": "^0.4.4",

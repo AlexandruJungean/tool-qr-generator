@@ -49,6 +49,15 @@
       for the implemented UI.
 - [x] Security headers on tool routes, with no report collector.
 
+## Done — release-prep content and local artifact identity
+
+- [x] FAQ, JSON-LD, `llms.txt`, and a static OG image with no user data.
+- [x] UI coverage for every payload type, PNG/SVG download recovery, and
+      logo → `H` notice.
+- [x] Physical-check runbook (`docs/PHYSICAL-CHECKS.md`).
+- [x] Build once, run the local suite against that `.next`, and record
+      lockfile / artifact hashes in `docs/CURRENT-STATE.md`.
+
 ## Next — remaining Phase 2 / release work
 
 - [ ] Re-run privacy interception on WebKit once host libraries are installed.
@@ -65,7 +74,8 @@
 - [ ] Representative physical phones and print outputs pass documented checks.
 - [ ] Accessibility, responsive, hostile-input, privacy, and browser matrices
       pass, including WebKit.
-- [ ] Build once, test the exact immutable artifact, and record its identity.
+- [x] Build once, test the exact immutable local artifact, and record its
+      identity. Netlify deploy identity is still missing.
 - [ ] Verify a current Netlify mechanism can promote that exact tested artifact
       without rebuilding; automation remains blocked until this is proven.
 - [ ] Validate a Netlify preview, then configure production DNS/TLS only with

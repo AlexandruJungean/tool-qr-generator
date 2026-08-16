@@ -1,8 +1,11 @@
+import { Faq } from "@/components/Faq";
+import { JsonLd } from "@/components/JsonLd";
 import { Generator } from "@/features/generator/Generator";
 
 export default function Home() {
   return (
     <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8">
+      <JsonLd />
       <header className="mb-6">
         <p className="text-sm font-semibold text-brand-light">Jungean Tools</p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -29,6 +32,7 @@ export default function Home() {
           condition.
         </p>
       </section>
+      <Faq />
     </main>
   );
 }

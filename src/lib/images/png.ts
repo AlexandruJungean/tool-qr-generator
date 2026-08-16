@@ -71,6 +71,19 @@ function paeth(a: number, b: number, c: number): number {
   return c;
 }
 
+export function readPngSize(bytes: Uint8Array): { width: number; height: number } {
+  if (
+    bytes.length < 24 ||
+    ![...PNG_SIGNATURE].every((value, index) => bytes[index] === value)
+  ) {
+    throw new Error("Not a PNG file.");
+  }
+  return {
+    width: readU32(bytes, 16),
+    height: readU32(bytes, 20),
+  };
+}
+
 export function encodePng(image: RgbaImage): Uint8Array {
   if (image.data.length !== image.width * image.height * 4) {
     throw new Error("RGBA buffer length does not match dimensions.");
@@ -127,7 +140,7 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
   let bitDepth = 0;
   let colorType = 0;
   let interlace = 0;
-  const idat: number[] = [];
+  const idatChunks: Uint8Array[] = [];
 
   while (offset + 12 <= bytes.length) {
     const length = readU32(bytes, offset);
@@ -148,7 +161,7 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
       colorType = data[9]!;
       interlace = data[12]!;
     } else if (type === "IDAT") {
-      idat.push(...data);
+      idatChunks.push(data);
     } else if (type === "IEND") {
       break;
     }
@@ -159,7 +172,14 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
     throw new Error("Unsupported PNG color type or interlacing.");
   }
 
-  const inflated = inflate(new Uint8Array(idat));
+  const idatLength = idatChunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const idat = new Uint8Array(idatLength);
+  let idatOffset = 0;
+  for (const chunk of idatChunks) {
+    idat.set(chunk, idatOffset);
+    idatOffset += chunk.length;
+  }
+  const inflated = inflate(idat);
   const channels = colorType === 6 ? 4 : 3;
   const stride = width * channels;
   const expected = (stride + 1) * height;

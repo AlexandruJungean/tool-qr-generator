@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeJpeg, jpegContainsExif } from "@/lib/images/decode-jpeg";
-import { decodePng, pngContainsAncillary } from "@/lib/images/png";
+import { decodePng, pngContainsAncillary, readPngSize } from "@/lib/images/png";
 import { bytesEqual, processLogoBytes } from "@/lib/images/process";
 import {
   jpegWithExif,
@@ -30,6 +30,7 @@ describe("logo decode and re-encode", () => {
     const decoded = decodePng(processed.value.bytes);
     expect(decoded.width).toBe(2);
     expect(decoded.height).toBe(2);
+    expect(readPngSize(processed.value.bytes)).toEqual({ width: 2, height: 2 });
   });
 
   it("decodes JPEG, strips EXIF, and emits controlled PNG bytes", async () => {

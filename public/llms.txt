@@ -1,0 +1,25 @@
+# QRMint
+
+> A browser-local static QR generator with standards-aware formatting. Scan success is not guaranteed.
+
+Site: https://qr.alexjungean.com
+
+## What it does
+
+- Encodes URL (http/https only), text, email (RFC 6068), phone (RFC 3966), SMS (RFC 5724), Wi-Fi (ZXing WIFI dialect), and vCard 4.0.
+- Updates a live preview as the payload or style changes. There is no Generate button for valid input.
+- Exports PNG and a restricted SVG from the browser. No account or watermark.
+- Accepts an optional JPEG, PNG, or WebP center logo. AVIF and SVG logos are rejected.
+- Keeps payloads, logos, previews, and exports in browser memory. Tool routes load same-origin assets only.
+
+## What it does not do
+
+- It does not upload user content, call an application API, or use analytics, telemetry, accounts, or storage.
+- It does not guarantee that a generated code will scan in every camera, app, screen, print process, or lighting condition.
+- Contrast and logo-coverage messages are heuristics, not scan proofs.
+
+## Public pages
+
+- / — generator
+- /privacy — local processing disclosure
+- /terms — acceptable use and scan-compatibility limitations

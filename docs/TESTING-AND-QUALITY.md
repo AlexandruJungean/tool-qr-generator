@@ -3,8 +3,10 @@
 ## Current status
 
 Local quality scripts are runnable. Phase 0–2 unit, independent-decode, axe,
-keyboard, responsive, failure-path, and Chromium/Firefox privacy tests are
-recorded in `docs/CURRENT-STATE.md`. CI is intentionally absent.
+keyboard, responsive, failure-path, payload-type, export-download, and
+Chromium/Firefox privacy tests are recorded in `docs/CURRENT-STATE.md`, along
+with local lockfile and `.next` hashes. CI is intentionally absent. The
+physical-check procedure is in `docs/PHYSICAL-CHECKS.md` and has not been run.
 
 ## Phase 0 script contract
 

@@ -1,18 +1,19 @@
 # Current state
 
 **Date:** 2026-08-16
-**Stage:** Phase 2 local hardening implemented and verified
-**Next action:** Remaining Phase 2/release gates that this host cannot finish:
-WebKit privacy, representative physical phone/print checks, and a Netlify
-preview. Do not deploy, enable CI, activate `netlify.toml`, commit, or push
-unless separately authorized.
+**Stage:** Phase 2 local hardening plus release-prep content and artifact identity
+**Next action:** Remaining gates this host cannot finish: WebKit privacy,
+representative physical phone/print checks (`docs/PHYSICAL-CHECKS.md`), and a
+Netlify preview. Do not deploy, enable CI, activate `netlify.toml`, commit, or
+push unless separately authorized.
 
 ## Pre-existing tree
 
-Phase 0 added the scaffold, serializers, logo pipeline, restricted SVG model,
-and privacy-boundary shell. Phase 1 added the live generator UI on `/`. Phase 2
-added independent decode coverage, accessibility/keyboard/responsive checks,
-failure-path tests, and security headers. `.github` remains absent.
+Phase 0–2 delivered the local generator, serializers, privacy boundary,
+independent decode, accessibility, and security headers. This increment added
+FAQ/JSON-LD/`llms.txt`/OG image, UI coverage for every payload type, download
+decode, a physical-check runbook, and a recorded local artifact identity.
+`.github` remains absent.
 
 ## Local environment
 
@@ -50,9 +51,10 @@ From `package-lock.json` (lockfileVersion 3):
 ```text
 npm run lint                # eslint ., exit 0
 npm run typecheck           # tsc --noEmit, exit 0
-npm test                    # vitest run, 22 files / 74 tests passed
+npm test                    # vitest run, 23 files / 75 tests passed
 npm run build               # next build (Turbopack), exit 0
-npm run test:e2e            # playwright test, 32 passed (Chromium + Firefox)
+npm run test:e2e            # playwright test, 56 passed (Chromium + Firefox)
+npm run artifact:record     # wrote docs/ARTIFACT-LOCAL.json (gitignored)
 ```
 
 Production build routes (all static):
@@ -61,55 +63,52 @@ Production build routes (all static):
 /  /privacy  /terms  /robots.txt  /sitemap.xml  /_not-found
 ```
 
-Artifact path: `.next/` from the locked `next build`. This is not assumed to
-be a Netlify publish directory.
+`public/llms.txt` and `public/og.png` are same-origin static files.
 
-## Phase 2 decisions now implemented
+## Local artifact identity
 
-- jsQR recovers representative URL, Text, Email, Phone, SMS, Wi-Fi, and
-  vCard 4.0 payloads from PNG export bytes (encode → decode PNG → jsQR) and
-  from restricted SVG markup (parse geometry independently → raster → jsQR).
-- The same URL payload also recovers from rounded SVG geometry, SVG with an
-  embedded re-encoded logo, and a center overlay at the proposed 0.28 side
-  ratio with error correction `H`. This is decoder evidence, not a scan
-  guarantee.
-- Payload type uses a keyboard-operable radiogroup. Reset and type changes
-  refocus the first payload field.
-- Automated axe (WCAG 2 A/AA and 2.2 AA tags) finds no serious/critical
-  violations on `/`, `/privacy`, and `/terms`. The suite label uses
-  `text-brand-light` so small brand text meets 4.5:1 on `#222222`.
-- Failure paths: type switch and reset cannot export a stale payload; SVG
-  logo input is rejected in the UI; quiet zone cannot be set below 4;
-  low-contrast colors surface the heuristic warning.
-- Responsive checks cover 360×800 and 1366×768.
-- Tool routes send `Content-Security-Policy` (same-origin, no `report-uri`),
-  `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
-  `X-Frame-Options: DENY`, and related browser isolation headers.
-  `X-Powered-By` is disabled.
+Recorded from the production `.next` that the e2e suite started with
+`npm run start`:
+
+| Item | SHA-256 |
+|---|---|
+| `package-lock.json` | `cec894cf6ecbe53bfde37982699ab59b9dc485eefd08bd76eb2873acd870c758` |
+| `.next/` tree | `1b2a99f1d8991b6fd59b5a4e7efe48245b2b5b7753d4a65ce5d6e38d5bab648e` |
+| Recorded at | 2026-08-16T13:34:39.421Z |
+| Node | v24.19.0 |
+
+This is a local identity only. It is not a Netlify deploy identity and does
+not prove exact-artifact promotion without rebuild.
+
+## What this increment added
+
+- Homepage FAQ after the generator. Copy matches tested behavior only.
+- JSON-LD `WebApplication` + `FAQPage` for implemented facts. No ratings or
+  invented usage numbers.
+- `public/llms.txt` summarizing public functionality.
+- Static 1200×630 `public/og.png`: a QR of `https://qr.alexjungean.com/` on
+  `#222222`. jsQR recovers that site URL. No user payload.
+- E2E for all seven payload types, collapsed Wi-Fi/vCard optionals, PNG/SVG
+  download recovery (`qrmint.png` / `qrmint.svg`), and logo → EC `H` notice.
+- PNG decoder concatenates IDAT chunks without `push(...bytes)`, so large
+  browser-exported PNGs can be decoded.
+- `docs/PHYSICAL-CHECKS.md` runbook. Checks are not executed.
+- `npm run artifact:record` writes gitignored `docs/ARTIFACT-LOCAL.json`.
 
 ## Privacy / security evidence
 
-- Chromium and Firefox interception on `/`, `/privacy`, and `/terms` still
-  allows only same-origin bundled assets. After typing a URL payload on `/`,
-  the payload does not appear in request URLs or bodies, and storage stays
-  empty.
-- Built HTML script `src` values are same-origin. Remote `src`/`href`
-  attributes may only point at `qr.alexjungean.com` or `alexjungean.com`.
-  Placeholder text such as `https://example.com` is not treated as a network
-  endpoint.
+Unchanged invariant: Chromium and Firefox interception on `/`, `/privacy`,
+and `/terms` allows only same-origin bundled assets. Typed payloads do not
+appear in request URLs or bodies. `llms.txt` is same-origin text.
 
 ## Known limitations
 
-- Independent decode uses jsQR on locally produced PNG bytes and SVG
-  geometry. It is not a phone camera, print process, or universal scan
-  guarantee.
-- WebP pixel decode uses `createImageBitmap` in the browser. In Node, the
-  fallback returns `WEBP_DECODE_UNAVAILABLE`.
-- WebKit e2e is configured but skipped on this host: GTK 4 / GStreamer /
-  related libraries are missing, and `playwright install-deps` needs sudo.
-- The full manual accessibility matrix and representative physical
-  phone/print checks are not done.
-- Proposed defaults now have jsQR evidence; physical confirmation remains.
+- Independent decode and UI export recovery use jsQR. They are not phone
+  cameras, print processes, or scan guarantees.
+- WebKit e2e is still skipped (missing GTK 4 / GStreamer).
+- Physical phone/print checks are documented, not run.
+- Netlify preview, exact-artifact promotion, CI, commit, and push remain
+  unauthorized.
 
 ## Still blocked
 
