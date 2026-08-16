@@ -19,6 +19,7 @@ test-results/
 
 # local machine artifact identity (hashes are copied into CURRENT-STATE)
 docs/ARTIFACT-LOCAL.json
+artifacts/
 
 # secrets (keep the documented template)
 .env

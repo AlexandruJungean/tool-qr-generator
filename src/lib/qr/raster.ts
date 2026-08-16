@@ -56,6 +56,48 @@ export function rasterizeModules(
   return { data, width, height: width };
 }
 
+export function rasterizeToPixelSize(
+  modules: readonly (readonly boolean[])[],
+  quietZoneModules: number,
+  pixelSize: number,
+  options: { foreground?: Rgb; background?: Rgb } = {},
+): { data: Uint8ClampedArray; width: number; height: number } {
+  const quietZone = enforcedQuietZone(quietZoneModules);
+  const foreground = options.foreground ?? DEFAULT_RASTER_FOREGROUND;
+  const background = options.background ?? DEFAULT_RASTER_BACKGROUND;
+  const sizeModules = modules.length + quietZone * 2;
+  const modulePx = pixelSize / sizeModules;
+  const data = new Uint8ClampedArray(pixelSize * pixelSize * 4);
+  for (let index = 0; index < pixelSize * pixelSize; index += 1) {
+    const offset = index * 4;
+    data[offset] = background[0];
+    data[offset + 1] = background[1];
+    data[offset + 2] = background[2];
+    data[offset + 3] = 255;
+  }
+  for (let y = 0; y < modules.length; y += 1) {
+    for (let x = 0; x < modules[y]!.length; x += 1) {
+      if (!modules[y]![x]) {
+        continue;
+      }
+      const x0 = Math.round((x + quietZone) * modulePx);
+      const y0 = Math.round((y + quietZone) * modulePx);
+      const x1 = Math.round((x + quietZone + 1) * modulePx);
+      const y1 = Math.round((y + quietZone + 1) * modulePx);
+      for (let py = y0; py < y1; py += 1) {
+        for (let px = x0; px < x1; px += 1) {
+          const offset = (py * pixelSize + px) * 4;
+          data[offset] = foreground[0];
+          data[offset + 1] = foreground[1];
+          data[offset + 2] = foreground[2];
+          data[offset + 3] = 255;
+        }
+      }
+    }
+  }
+  return { data, width: pixelSize, height: pixelSize };
+}
+
 export function overlayCenterCover(
   image: { data: Uint8ClampedArray; width: number; height: number },
   sideRatio: number,
