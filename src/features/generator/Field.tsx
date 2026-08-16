@@ -84,6 +84,11 @@ export const TextAreaField = forwardRef<
         ref={ref}
         className={`${fieldClass} min-h-24`}
         aria-invalid={Boolean(error)}
+        aria-describedby={
+          [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
         {...props}
       />
     </Field>

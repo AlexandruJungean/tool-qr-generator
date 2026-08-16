@@ -34,4 +34,22 @@ describe("generator form", () => {
     expect(formToPayload(urlForm)).not.toBeNull();
     expect(formToPayload(next)).toBeNull();
   });
+
+  it("requires a Wi-Fi password for WPA", () => {
+    const form = { ...emptyForm("wifi"), wifiSsid: "Cafe", wifiAuth: "WPA" as const };
+    const result = serializeForm(form);
+    expect(result.kind).toBe("invalid");
+    if (result.kind === "invalid") {
+      expect(result.code).toBe("PASSWORD_REQUIRED");
+    }
+  });
+
+  it("requires phone-context for a local number", () => {
+    const form = { ...emptyForm("phone"), phoneNumber: "5550100" };
+    const result = serializeForm(form);
+    expect(result.kind).toBe("invalid");
+    if (result.kind === "invalid") {
+      expect(result.code).toBe("PHONE_CONTEXT_REQUIRED");
+    }
+  });
 });

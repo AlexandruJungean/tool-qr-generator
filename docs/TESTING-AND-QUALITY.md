@@ -2,9 +2,9 @@
 
 ## Current status
 
-Local quality scripts are runnable. Phase 0 serializer/privacy tests and Phase 1
-generator/unit/e2e tests are recorded in `docs/CURRENT-STATE.md`. CI is
-intentionally absent.
+Local quality scripts are runnable. Phase 0–2 unit, independent-decode, axe,
+keyboard, responsive, failure-path, and Chromium/Firefox privacy tests are
+recorded in `docs/CURRENT-STATE.md`. CI is intentionally absent.
 
 ## Phase 0 script contract
 

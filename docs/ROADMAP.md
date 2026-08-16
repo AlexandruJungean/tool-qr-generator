@@ -41,23 +41,30 @@
 - [x] Re-run privacy interception against the working generator on Chromium
       and Firefox, including after typing a payload.
 
-## Next — Phase 2 hardening
+## Done — Phase 2 local hardening
+
+- [x] Independent decoders recover every representative payload from PNG and
+      SVG exports (jsQR; not a scan guarantee).
+- [x] Accessibility, responsive, hostile-input, and Chromium/Firefox matrices
+      for the implemented UI.
+- [x] Security headers on tool routes, with no report collector.
+
+## Next — remaining Phase 2 / release work
 
 - [ ] Re-run privacy interception on WebKit once host libraries are installed.
-- [ ] Complete accessibility, responsive, hostile-input, and browser matrices.
-- [ ] Independent decoders recover every representative payload from PNG and
-      SVG exports.
 - [ ] Representative physical phones and print outputs pass documented checks.
 - [ ] Deploy a Netlify preview and verify headers/metadata only with explicit
       approval.
+- [ ] Complete the remaining manual accessibility review beyond automated axe
+      and the keyboard happy path.
 
 ## Release gates
 
-- [ ] Independent decoders recover every representative payload from PNG and
+- [x] Independent decoders recover every representative payload from PNG and
       SVG exports.
 - [ ] Representative physical phones and print outputs pass documented checks.
 - [ ] Accessibility, responsive, hostile-input, privacy, and browser matrices
-      pass.
+      pass, including WebKit.
 - [ ] Build once, test the exact immutable artifact, and record its identity.
 - [ ] Verify a current Netlify mechanism can promote that exact tested artifact
       without rebuilding; automation remains blocked until this is proven.
@@ -78,6 +85,7 @@ none guarantees a scan.
 - [x] Document URL-first live generation and progressive customization.
 - [x] Prove above-fold input, debounce/stale-job handling, mobile export,
       first-focus URL, and customization disclosure.
-- [ ] Validate proposed default colors, error correction, logo behavior, and
-      1024×1024 export through decoder/physical gates.
+- [x] Validate proposed default colors, error correction, logo behavior, and
+      1024-class export through an independent decoder.
+- [ ] Confirm those same defaults through physical phone/print checks.
 - [ ] Complete the full keyboard and accessibility matrix.

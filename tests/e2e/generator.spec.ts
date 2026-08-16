@@ -42,4 +42,16 @@ test.describe("generator happy path", () => {
     await page.locator("#payload-url").fill("https://example.com");
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeVisible();
   });
+
+  test("keeps input and preview above the fold on a desktop viewport", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto("/");
+    await expect(page.locator("#payload-url")).toBeInViewport();
+    await page.locator("#payload-url").fill("https://example.com/desktop");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeInViewport();
+  });
 });
+

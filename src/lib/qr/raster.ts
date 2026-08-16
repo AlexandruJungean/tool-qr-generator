@@ -1,0 +1,75 @@
+import { MIN_QUIET_ZONE_MODULES, resolveQuietZone } from "./quiet-zone";
+
+export type Rgb = readonly [number, number, number];
+
+export const DEFAULT_RASTER_FOREGROUND: Rgb = [24, 24, 24];
+export const DEFAULT_RASTER_BACKGROUND: Rgb = [255, 255, 255];
+
+export function enforcedQuietZone(requested: number): number {
+  const resolved = resolveQuietZone(
+    Number.isInteger(requested) ? requested : MIN_QUIET_ZONE_MODULES,
+  );
+  return resolved.ok ? resolved.value : MIN_QUIET_ZONE_MODULES;
+}
+
+export function rasterizeModules(
+  modules: readonly (readonly boolean[])[],
+  quietZoneModules: number,
+  options: {
+    modulePx?: number;
+    foreground?: Rgb;
+    background?: Rgb;
+  } = {},
+): { data: Uint8ClampedArray; width: number; height: number } {
+  const quietZone = enforcedQuietZone(quietZoneModules);
+  const modulePx = options.modulePx ?? 8;
+  const foreground = options.foreground ?? DEFAULT_RASTER_FOREGROUND;
+  const background = options.background ?? DEFAULT_RASTER_BACKGROUND;
+  const count = modules.length + quietZone * 2;
+  const width = count * modulePx;
+  const data = new Uint8ClampedArray(width * width * 4);
+  for (let index = 0; index < width * width; index += 1) {
+    const offset = index * 4;
+    data[offset] = background[0];
+    data[offset + 1] = background[1];
+    data[offset + 2] = background[2];
+    data[offset + 3] = 255;
+  }
+  for (let y = 0; y < modules.length; y += 1) {
+    for (let x = 0; x < modules[y]!.length; x += 1) {
+      if (!modules[y]![x]) {
+        continue;
+      }
+      for (let py = 0; py < modulePx; py += 1) {
+        for (let px = 0; px < modulePx; px += 1) {
+          const ix = (x + quietZone) * modulePx + px;
+          const iy = (y + quietZone) * modulePx + py;
+          const offset = (iy * width + ix) * 4;
+          data[offset] = foreground[0];
+          data[offset + 1] = foreground[1];
+          data[offset + 2] = foreground[2];
+          data[offset + 3] = 255;
+        }
+      }
+    }
+  }
+  return { data, width, height: width };
+}
+
+export function overlayCenterCover(
+  image: { data: Uint8ClampedArray; width: number; height: number },
+  sideRatio: number,
+  fill: Rgb = [255, 255, 255],
+): void {
+  const side = Math.max(1, Math.round(image.width * sideRatio));
+  const origin = Math.floor((image.width - side) / 2);
+  for (let y = 0; y < side; y += 1) {
+    for (let x = 0; x < side; x += 1) {
+      const offset = ((origin + y) * image.width + (origin + x)) * 4;
+      image.data[offset] = fill[0];
+      image.data[offset + 1] = fill[1];
+      image.data[offset + 2] = fill[2];
+      image.data[offset + 3] = 255;
+    }
+  }
+}

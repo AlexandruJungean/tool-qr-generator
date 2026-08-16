@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { EXPORT_SIZES } from "@/lib/qr/defaults";
 import { CustomizePanel } from "./CustomizePanel";
-import { PAYLOAD_TYPES } from "./form";
 import { PayloadFields } from "./PayloadFields";
+import { PayloadTypeSelector } from "./PayloadTypeSelector";
 import { QrPreview } from "./QrPreview";
 import { useGenerator } from "./useGenerator";
 
@@ -41,53 +41,29 @@ export function Generator() {
     canExport,
     downloadPng,
     downloadSvg,
+    focusEpoch,
   } = useGenerator();
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
-  }, [form.type]);
+  }, [form.type, focusEpoch]);
 
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
         <section className="space-y-4">
-          <fieldset>
-            <legend className="sr-only">Payload type</legend>
-            <div
-              className="flex flex-wrap gap-1"
-              role="tablist"
-              aria-label="Payload type"
-            >
-              {PAYLOAD_TYPES.map((type) => {
-                const selected = form.type === type.id;
-                return (
-                  <button
-                    key={type.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    className={`rounded-md px-3 py-1.5 text-sm ${
-                      selected
-                        ? "bg-brand text-background-deep"
-                        : "bg-white/[0.03] text-text-secondary hover:text-text"
-                    }`}
-                    onClick={() => changeType(type.id)}
-                  >
-                    {type.label}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-          <PayloadFields
-            form={form}
-            setForm={setForm}
-            errorMessage={errorMessage}
-            inputRef={inputRef}
-          />
+          <PayloadTypeSelector value={form.type} onChange={changeType} />
+          <div id="payload-fields" role="region" aria-label="Payload fields">
+            <PayloadFields
+              form={form}
+              setForm={setForm}
+              errorMessage={errorMessage}
+              inputRef={inputRef}
+            />
+          </div>
         </section>
-        <section className="space-y-3">
+        <section className="space-y-3" aria-label="Preview">
           <div className="rounded-lg bg-white p-3">
             <QrPreview
               encoded={encoded}
@@ -109,7 +85,11 @@ export function Generator() {
         </section>
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-3 border-t border-white/5 bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:items-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div
+        className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-3 border-t border-white/5 bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:items-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+        role="region"
+        aria-label="Export"
+      >
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-end">
           <button
             type="button"

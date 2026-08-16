@@ -2,10 +2,10 @@
 
 ## Current status
 
-Deployment is blocked. There is no application source, package manifest,
-lockfile, build, test suite, linked Netlify site, or verified promotion
-procedure. `netlify.toml` is comment-only and intentionally non-runnable. CI
-and deployment workflows are intentionally absent.
+Deployment is blocked. The application, lockfile, and local test suite exist,
+but there is no linked Netlify site or verified promotion procedure.
+`netlify.toml` is comment-only and intentionally non-runnable. CI and
+deployment workflows are intentionally absent.
 
 ## Environments
 

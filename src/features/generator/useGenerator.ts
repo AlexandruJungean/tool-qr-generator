@@ -13,7 +13,7 @@ import {
 } from "@/lib/qr/defaults";
 import { encodeQrPayload, logoModuleSize, type EncodedQr } from "@/lib/qr/encode";
 import { createJobGate } from "@/lib/qr/jobs";
-import { MIN_QUIET_ZONE_MODULES } from "@/lib/qr/quiet-zone";
+import { MIN_QUIET_ZONE_MODULES, resolveQuietZone } from "@/lib/qr/quiet-zone";
 import { paintLogo, paintQr } from "@/lib/qr/render";
 import { evaluateCompatibilityWarnings } from "@/lib/qr/warnings";
 import type { PayloadType } from "@/types/payload";
@@ -57,6 +57,7 @@ export function useGenerator() {
     GENERATOR_DEFAULTS.errorCorrection,
   );
   const [settled, setSettled] = useState<SettledEncode>({ kind: "empty" });
+  const [focusEpoch, setFocusEpoch] = useState(0);
   const jobs = useRef(createJobGate());
   const logoJobs = useRef(createJobGate());
 
@@ -192,6 +193,7 @@ export function useGenerator() {
     jobs.current.next();
     setForm(emptyForm(type));
     setSettled({ kind: "empty" });
+    setFocusEpoch((epoch) => epoch + 1);
   }
 
   function reset(): void {
@@ -209,10 +211,13 @@ export function useGenerator() {
     setLogoNotice(null);
     setLogoError(null);
     setSettled({ kind: "empty" });
+    setFocusEpoch((epoch) => epoch + 1);
   }
 
   function setQuietZone(value: number): void {
-    setQuietZoneModules(Math.max(MIN_QUIET_ZONE_MODULES, Math.floor(value)));
+    const requested = Number.isFinite(value) ? Math.floor(value) : MIN_QUIET_ZONE_MODULES;
+    const resolved = resolveQuietZone(requested);
+    setQuietZoneModules(resolved.ok ? resolved.value : MIN_QUIET_ZONE_MODULES);
   }
 
   async function downloadPng(): Promise<void> {
@@ -313,5 +318,6 @@ export function useGenerator() {
     canExport,
     downloadPng,
     downloadSvg,
+    focusEpoch,
   };
 }

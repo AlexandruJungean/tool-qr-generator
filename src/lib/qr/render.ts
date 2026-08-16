@@ -1,4 +1,5 @@
 import type { CornerStyle, ModuleStyle } from "./defaults";
+import { enforcedQuietZone } from "./raster";
 
 export type RenderQrInput = {
   modules: readonly (readonly boolean[])[];
@@ -23,7 +24,8 @@ export function paintQr(
   input: RenderQrInput,
 ): void {
   const count = input.modules.length;
-  const sizeModules = count + input.quietZoneModules * 2;
+  const quietZoneModules = enforcedQuietZone(input.quietZoneModules);
+  const sizeModules = count + quietZoneModules * 2;
   const modulePx = input.pixelSize / sizeModules;
   context.fillStyle = input.background;
   context.fillRect(0, 0, input.pixelSize, input.pixelSize);
@@ -34,8 +36,8 @@ export function paintQr(
       if (!row[x]) {
         continue;
       }
-      const px = (x + input.quietZoneModules) * modulePx;
-      const py = (y + input.quietZoneModules) * modulePx;
+      const px = (x + quietZoneModules) * modulePx;
+      const py = (y + quietZoneModules) * modulePx;
       const rounded = isFinder(x, y, count)
         ? input.cornerStyle === "rounded"
         : input.moduleStyle === "rounded";
@@ -66,11 +68,12 @@ export async function paintLogo(
     new Blob([Uint8Array.from(input.pngBytes)], { type: "image/png" }),
   );
   try {
-    const sizeModules = input.moduleCount + input.quietZoneModules * 2;
+    const quietZoneModules = enforcedQuietZone(input.quietZoneModules);
+    const sizeModules = input.moduleCount + quietZoneModules * 2;
     const modulePx = input.pixelSize / sizeModules;
     const width = input.logoModules * modulePx;
     const x =
-      (input.quietZoneModules + (input.moduleCount - input.logoModules) / 2) *
+      (quietZoneModules + (input.moduleCount - input.logoModules) / 2) *
       modulePx;
     context.drawImage(bitmap, x, x, width, width);
   } finally {

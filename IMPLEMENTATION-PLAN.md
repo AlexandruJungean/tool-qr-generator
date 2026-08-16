@@ -2,7 +2,7 @@
 
 **Repository:** `tool-qr-generator`
 **Production domain:** `https://qr.alexjungean.com`
-**Status:** Phase 1 complete; Phase 2 not started
+**Status:** Phase 2 local hardening complete; WebKit, physical checks, and Netlify remain
 **Last updated:** 2026-08-16
 
 ## 1. Product decision

@@ -1,6 +1,7 @@
 import { ERROR_CORRECTION_LEVELS, type CornerStyle, type ErrorCorrectionLevel, type ModuleStyle } from "@/lib/qr/defaults";
 import type { ProcessedLogo } from "@/lib/images/process";
 import { MIN_QUIET_ZONE_MODULES } from "@/lib/qr/quiet-zone";
+import { normalizeHexColor } from "@/lib/export/svg-model";
 
 export function CustomizePanel({
   foreground,
@@ -166,11 +167,12 @@ export function CustomizePanel({
                 id="qr-quiet-zone"
                 type="number"
                 min={MIN_QUIET_ZONE_MODULES}
+                aria-describedby="qr-quiet-zone-hint"
                 className="mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
                 value={quietZoneModules}
                 onChange={(event) => setQuietZone(Number(event.target.value))}
               />
-              <p className="mt-1 text-xs text-text-muted">
+              <p id="qr-quiet-zone-hint" className="mt-1 text-xs text-text-muted">
                 Cannot be reduced below {MIN_QUIET_ZONE_MODULES} modules.
               </p>
             </div>
@@ -202,7 +204,7 @@ function ColorField({
           id={id}
           type="color"
           className="h-10 w-12 rounded-md border border-white/10 bg-transparent"
-          value={value}
+          value={normalizeHexColor(value) ?? "#000000"}
           onChange={(event) => onChange(event.target.value)}
         />
         <input
@@ -210,7 +212,13 @@ function ColorField({
           aria-label={`${label} hex`}
           className="w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(event) => {
+            const next = event.target.value;
+            const normalized = normalizeHexColor(next);
+            onChange(normalized ?? next);
+          }}
         />
       </div>
     </div>
