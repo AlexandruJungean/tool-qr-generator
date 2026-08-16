@@ -250,6 +250,7 @@ export function useGenerator() {
     jobs.current.next();
     setForm(emptyForm(type));
     setSettled({ kind: "empty" });
+    removeLogo();
     setExportError(null);
     setExportNotice(null);
     setExportedKey(null);

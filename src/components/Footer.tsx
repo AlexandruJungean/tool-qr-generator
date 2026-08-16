@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export function Footer() {
   return (
     <footer className="border-t border-white/5 bg-background-deep">
@@ -16,12 +14,12 @@ export function Footer() {
           </a>
         </p>
         <nav aria-label="Legal" className="flex gap-4 text-xs text-text-muted">
-          <Link className="transition-colors hover:text-text" href="/privacy">
+          <a className="transition-colors hover:text-text" href="/privacy">
             Privacy
-          </Link>
-          <Link className="transition-colors hover:text-text" href="/terms">
+          </a>
+          <a className="transition-colors hover:text-text" href="/terms">
             Terms
-          </Link>
+          </a>
         </nav>
       </div>
     </footer>

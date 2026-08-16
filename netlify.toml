@@ -14,7 +14,7 @@
 # [[headers]]
 #   for = "/*"
 #   [headers.values]
-#     Content-Security-Policy = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; worker-src 'self' blob:; frame-src 'none'; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+#     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'; media-src 'none'; manifest-src 'self'"
 #     X-Content-Type-Options = "nosniff"
 #     X-Frame-Options = "DENY"
 #     Referrer-Policy = "no-referrer"
@@ -22,9 +22,11 @@
 #
 # `connect-src 'none'` enforces the no-egress tool-route contract. `img-src`
 # and `worker-src` permit only same-origin or locally created data/blob
-# resources needed for browser-local preview/export work. Keep inline/eval and
-# third-party script origins prohibited; if the verified Next.js build needs an
-# inline bootstrap, use reviewed hashes/nonces rather than a broad exception.
+# resources needed for browser-local preview/export work. Static Next still
+# needs reviewed script/style 'unsafe-inline' for the framework bootstrap;
+# per-request nonces would force dynamic rendering. Do not add third-party
+# script origins or 'unsafe-eval'. `upgrade-insecure-requests` stays out of
+# next.config because the same header set is served on local HTTP e2e.
 #
 # Route-specific requirement for any future sensitive, tokenized, or
 # user-specific route (none exists in the MVP). Replace the example path with a

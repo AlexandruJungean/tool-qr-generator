@@ -1,22 +1,22 @@
-import Link from "next/link";
-
+/* Document navigation only: Next <Link> prefetches over connect-src, which is 'none'. */
+/* eslint-disable @next/next/no-html-link-for-pages -- keep tool routes fetch-free */
 export function SiteHeader() {
   return (
     <header className="border-b border-white/5 bg-background-deep">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
-        <Link
+        <a
           href="/"
           className="font-display text-lg font-semibold tracking-tight text-text"
         >
           QRMint
-        </Link>
+        </a>
         <nav aria-label="Primary" className="flex gap-4 text-sm text-text-secondary">
-          <Link className="transition-colors hover:text-text" href="/privacy">
+          <a className="transition-colors hover:text-text" href="/privacy">
             Privacy
-          </Link>
-          <Link className="transition-colors hover:text-text" href="/terms">
+          </a>
+          <a className="transition-colors hover:text-text" href="/terms">
             Terms
-          </Link>
+          </a>
         </nav>
       </div>
     </header>

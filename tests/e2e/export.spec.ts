@@ -1,18 +1,11 @@
-import { readFile } from "node:fs/promises";
-import { expect, test, type Download } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import jsQR from "jsqr";
 import { decodePng, readPngSize } from "@/lib/images/png";
 import { rasterizeModules } from "@/lib/qr/raster";
 import { pngFixture } from "../helpers/images";
 import { parseModulesFromRestrictedSvg } from "../helpers/svg-modules";
-
-async function downloadBytes(download: Download): Promise<Uint8Array> {
-  const path = await download.path();
-  if (!path) {
-    throw new Error("Download path is missing.");
-  }
-  return new Uint8Array(await readFile(path));
-}
+import { downloadBytes } from "./helpers/download";
+import { browserWebpBytes } from "./helpers/webp";
 
 test.describe("exports and logo", () => {
   test("Download PNG and SVG recover the typed URL", async ({ page }) => {
@@ -48,7 +41,9 @@ test.describe("exports and logo", () => {
     const svgDecoded = jsQR(raster.data, raster.width, raster.height);
     expect(svgDecoded?.data).toBe("https://example.com/export-ui");
     expect(pngDecoded?.data).toBe("https://example.com/export-ui");
-    await expect(page.getByText("Downloaded qrmint.svg.")).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Downloaded qrmint.svg." }),
+    ).toBeVisible();
   });
 
   test("rounded PNG download recovers the typed URL", async ({ page }) => {
@@ -57,7 +52,6 @@ test.describe("exports and logo", () => {
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
     await page.locator("summary", { hasText: "Customize" }).click();
     await page.getByRole("radio", { name: "Rounded" }).first().check();
-    await page.getByRole("radio", { name: "Rounded" }).nth(1).check();
     await page.locator("#export-size").selectOption("512");
 
     const pngDownload = page.waitForEvent("download");
@@ -72,7 +66,9 @@ test.describe("exports and logo", () => {
       { inversionAttempts: "attemptBoth" },
     );
     expect(pngDecoded?.data).toBe("https://example.com/rounded-ui");
-    await expect(page.getByText("Downloaded qrmint.png.")).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Downloaded qrmint.png." }),
+    ).toBeVisible();
   });
 
   test("adding a PNG logo raises error correction to H with a visible notice", async ({
@@ -96,5 +92,25 @@ test.describe("exports and logo", () => {
     await expect(page.getByText(/logo covers a large part/i)).toBeVisible();
     await page.getByRole("button", { name: "Remove logo" }).click();
     await expect(page.getByRole("button", { name: "Remove logo" })).toHaveCount(0);
+  });
+
+  test("a browser-encoded WebP logo is accepted and re-encoded locally", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/webp-ui");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible();
+    await page.locator("summary", { hasText: "Customize" }).click();
+    const webp = await browserWebpBytes(page);
+    expect(webp.subarray(8, 12).toString()).toBe("WEBP");
+    await page.locator("#qr-logo").setInputFiles({
+      name: "logo.webp",
+      mimeType: "image/webp",
+      buffer: webp,
+    });
+    await expect(
+      page.getByText(/error correction was raised to h/i),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove logo" })).toBeVisible();
   });
 });

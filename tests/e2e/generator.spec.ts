@@ -26,7 +26,8 @@ test.describe("generator happy path", () => {
 
     await url.fill("example.com");
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
-    await expect(page.getByText(/explicit http/i)).toBeVisible();
+    await expect(page.locator("#payload-url-error")).toBeVisible();
+    await expect(page.locator("#payload-url-error")).toContainText(/explicit http/i);
 
     const origin = new URL(page.url()).origin;
     for (const request of requests) {

@@ -1,8 +1,7 @@
-import Link from "next/link";
-
+/* eslint-disable @next/next/no-html-link-for-pages -- keep tool routes fetch-free */
 export default function NotFound() {
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
       <h1 className="font-display text-4xl font-semibold tracking-tight">
         Page not found
       </h1>
@@ -10,9 +9,9 @@ export default function NotFound() {
         That address is not a QRMint page. The generator is on the home page.
       </p>
       <p className="mt-4">
-        <Link className="text-brand underline" href="/">
+        <a className="text-brand underline" href="/">
           Back to the generator
-        </Link>
+        </a>
       </p>
     </main>
   );

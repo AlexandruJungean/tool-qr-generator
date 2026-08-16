@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pngFixture } from "../helpers/images";
 
 test.describe("generator failure paths", () => {
   test("switching types and reset cannot export a stale payload", async ({
@@ -62,6 +63,10 @@ test.describe("generator failure paths", () => {
     expect(headers["referrer-policy"]).toBe("no-referrer");
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["content-security-policy"]).toContain("default-src 'self'");
+    expect(headers["content-security-policy"]).toContain("connect-src 'none'");
+    expect(headers["content-security-policy"]).toContain("base-uri 'none'");
+    expect(headers["content-security-policy"]).toContain("frame-src 'none'");
+    expect(headers["content-security-policy"]).toContain("media-src 'none'");
     expect(headers["content-security-policy"]).not.toContain("report-uri");
     expect(headers["x-powered-by"]).toBeUndefined();
     expect(headers["strict-transport-security"]).toContain("max-age=31536000");
@@ -83,5 +88,27 @@ test.describe("generator failure paths", () => {
     await expect(
       page.getByText(/shown so you can check it/i),
     ).toBeVisible();
+  });
+
+  test("switching payload type discards the current logo and restores EC", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/logo-switch");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible();
+    await page.locator("summary", { hasText: "Customize" }).click();
+    await page.locator("#qr-logo").setInputFiles({
+      name: "logo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(pngFixture(16, 16)),
+    });
+    await expect(page.getByRole("button", { name: "Remove logo" })).toBeVisible();
+    await page.locator("summary", { hasText: "Expert controls" }).click();
+    await expect(page.locator("#qr-ecc")).toHaveValue("H");
+
+    await page.getByRole("radio", { name: "Text" }).click();
+    await expect(page.getByRole("button", { name: "Remove logo" })).toHaveCount(0);
+    await expect(page.locator("#qr-ecc")).toHaveValue("M");
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
   });
 });

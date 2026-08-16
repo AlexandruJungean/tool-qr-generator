@@ -4,7 +4,7 @@ import { Generator } from "@/features/generator/Generator";
 
 export default function Home() {
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8">
       <JsonLd />
       <header className="mb-6">
         <p className="text-sm font-semibold text-product-accent">Jungean Tools</p>

@@ -102,7 +102,7 @@ export function Generator() {
         aria-label="Export"
       >
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-          <p id="export-status" className="sr-only">
+          <p id="export-status" className="sr-only" aria-live="polite">
             {exportError
               ? exportError
               : !canExport
