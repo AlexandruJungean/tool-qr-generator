@@ -26,6 +26,7 @@ export function CustomizePanel({
   errorCorrection,
   setErrorCorrection,
   logo,
+  logoBusy,
   logoNotice,
   logoError,
   logoSideRatio,
@@ -48,6 +49,7 @@ export function CustomizePanel({
   errorCorrection: ErrorCorrectionLevel;
   setErrorCorrection: (value: ErrorCorrectionLevel) => void;
   logo: ProcessedLogo | null;
+  logoBusy: boolean;
   logoNotice: string | null;
   logoError: string | null;
   logoSideRatio: number;
@@ -126,6 +128,9 @@ export function CustomizePanel({
             className="mt-2 block w-full text-sm"
             type="file"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            disabled={logoBusy}
+            aria-busy={logoBusy}
+            aria-describedby={logoBusy ? "qr-logo-busy" : undefined}
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) {
@@ -134,6 +139,11 @@ export function CustomizePanel({
               event.target.value = "";
             }}
           />
+          {logoBusy ? (
+            <p id="qr-logo-busy" className="mt-2 text-sm text-text-secondary" role="status">
+              Checking and re-encoding the logo in this browser.
+            </p>
+          ) : null}
           {logo ? (
             <div className="mt-3 space-y-2">
               <button

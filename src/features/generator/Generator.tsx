@@ -29,6 +29,7 @@ export function Generator() {
     exportSize,
     setExportSize,
     logo,
+    logoBusy,
     logoNotice,
     logoError,
     logoSideRatio,
@@ -57,52 +58,50 @@ export function Generator() {
   }, [form.type, focusEpoch]);
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
-        <section className="space-y-4">
-          <PayloadTypeSelector value={form.type} onChange={changeType} />
-          <div id="payload-fields" role="region" aria-label="Payload fields">
-            <PayloadFields
-              form={form}
-              setForm={setForm}
-              errorMessage={errorMessage}
-              errorField={errorField}
-              inputRef={inputRef}
-            />
-          </div>
-        </section>
-        <section
-          className="space-y-3"
-          aria-label="Preview"
-          aria-busy={status === "editing"}
-        >
-          <div className="rounded-lg bg-white p-3">
-            <QrPreview
-              encoded={encoded}
-              status={status}
-              quietZoneModules={quietZoneModules}
-              foreground={foreground}
-              background={background}
-              moduleStyle={moduleStyle}
-              cornerStyle={cornerStyle}
-              logo={logo}
-              logoModules={logoModules}
-            />
-          </div>
-          {warnings.map((warning) => (
-            <p key={warning.kind} className="text-sm text-text-secondary" role="status">
-              {warning.message}
-            </p>
-          ))}
-        </section>
-      </div>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:items-start">
+      <section className="space-y-4 lg:col-start-1 lg:row-start-1">
+        <PayloadTypeSelector value={form.type} onChange={changeType} />
+        <div id="payload-fields" role="region" aria-label="Payload fields">
+          <PayloadFields
+            form={form}
+            setForm={setForm}
+            errorMessage={errorMessage}
+            errorField={errorField}
+            inputRef={inputRef}
+          />
+        </div>
+      </section>
+      <section
+        className="space-y-3 lg:col-start-2 lg:row-start-1"
+        aria-label="Preview"
+        aria-busy={status === "editing"}
+      >
+        <div className="rounded-lg bg-white p-3">
+          <QrPreview
+            encoded={encoded}
+            status={status}
+            quietZoneModules={quietZoneModules}
+            foreground={foreground}
+            background={background}
+            moduleStyle={moduleStyle}
+            cornerStyle={cornerStyle}
+            logo={logo}
+            logoModules={logoModules}
+          />
+        </div>
+        {warnings.map((warning) => (
+          <p key={warning.kind} className="text-sm text-text-secondary" role="status">
+            {warning.message}
+          </p>
+        ))}
+      </section>
 
       <div
-        className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-3 border-t border-white/5 bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:items-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+        className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-3 border-t border-white/5 bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none lg:col-start-1 lg:row-start-2"
         role="region"
         aria-label="Export"
       >
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <p id="export-status" className="sr-only">
             {exportError
               ? exportError
@@ -172,29 +171,32 @@ export function Generator() {
         ) : null}
       </div>
 
-      <CustomizePanel
-        open={customizeOpen}
-        onOpenChange={setCustomizeOpen}
-        foreground={foreground}
-        setForeground={setForeground}
-        background={background}
-        setBackground={setBackground}
-        moduleStyle={moduleStyle}
-        setModuleStyle={setModuleStyle}
-        cornerStyle={cornerStyle}
-        setCornerStyle={setCornerStyle}
-        quietZoneModules={quietZoneModules}
-        setQuietZone={setQuietZone}
-        errorCorrection={errorCorrection}
-        setErrorCorrection={setErrorCorrection}
-        logo={logo}
-        logoNotice={logoNotice}
-        logoError={logoError}
-        logoSideRatio={logoSideRatio}
-        setLogoSideRatio={setLogoSideRatio}
-        addLogo={addLogo}
-        removeLogo={removeLogo}
-      />
+      <div className="lg:col-start-2 lg:row-start-2">
+        <CustomizePanel
+          open={customizeOpen}
+          onOpenChange={setCustomizeOpen}
+          foreground={foreground}
+          setForeground={setForeground}
+          background={background}
+          setBackground={setBackground}
+          moduleStyle={moduleStyle}
+          setModuleStyle={setModuleStyle}
+          cornerStyle={cornerStyle}
+          setCornerStyle={setCornerStyle}
+          quietZoneModules={quietZoneModules}
+          setQuietZone={setQuietZone}
+          errorCorrection={errorCorrection}
+          setErrorCorrection={setErrorCorrection}
+          logo={logo}
+          logoBusy={logoBusy}
+          logoNotice={logoNotice}
+          logoError={logoError}
+          logoSideRatio={logoSideRatio}
+          setLogoSideRatio={setLogoSideRatio}
+          addLogo={addLogo}
+          removeLogo={removeLogo}
+        />
+      </div>
     </div>
   );
 }

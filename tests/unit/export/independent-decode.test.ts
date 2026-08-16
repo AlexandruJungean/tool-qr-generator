@@ -99,6 +99,26 @@ describe("independent decoder recovery", () => {
     },
   );
 
+  it("recovers a URL from rounded PNG raster", () => {
+    const { payload, encoded } = encodeFixture({
+      type: "url",
+      url: "https://example.com/rounded-png",
+    });
+    const png = exportPngFromModules(
+      encoded.modules,
+      GENERATOR_DEFAULTS.quietZoneModules,
+      { moduleStyle: "rounded", cornerStyle: "rounded" },
+    );
+    const image = decodePng(png);
+    expect(
+      decodeRaster(
+        new Uint8ClampedArray(image.data),
+        image.width,
+        image.height,
+      )?.data,
+    ).toBe(payload);
+  });
+
   it("recovers a URL from rounded SVG geometry", () => {
     const { payload, encoded } = encodeFixture({
       type: "url",

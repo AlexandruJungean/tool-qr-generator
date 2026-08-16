@@ -80,5 +80,8 @@ test.describe("generator failure paths", () => {
     await page.locator("#payload-wifi-ssid").fill("Cafe");
     await expect(page.locator("#payload-wifi-password-error")).toBeVisible();
     await expect(page.locator("#payload-wifi-ssid-error")).toHaveCount(0);
+    await expect(
+      page.getByText(/shown so you can check it/i),
+    ).toBeVisible();
   });
 });

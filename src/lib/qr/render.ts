@@ -1,5 +1,5 @@
 import type { CornerStyle, ModuleStyle } from "./defaults";
-import { enforcedQuietZone } from "./raster";
+import { enforcedQuietZone, isFinderModule } from "./raster";
 
 export type RenderQrInput = {
   modules: readonly (readonly boolean[])[];
@@ -10,14 +10,6 @@ export type RenderQrInput = {
   cornerStyle: CornerStyle;
   pixelSize: number;
 };
-
-function isFinder(x: number, y: number, count: number): boolean {
-  return (
-    (x < 7 && y < 7) ||
-    (x >= count - 7 && y < 7) ||
-    (x < 7 && y >= count - 7)
-  );
-}
 
 export function paintQr(
   context: CanvasRenderingContext2D,
@@ -38,7 +30,7 @@ export function paintQr(
       }
       const px = (x + quietZoneModules) * modulePx;
       const py = (y + quietZoneModules) * modulePx;
-      const rounded = isFinder(x, y, count)
+      const rounded = isFinderModule(x, y, count)
         ? input.cornerStyle === "rounded"
         : input.moduleStyle === "rounded";
       context.fillStyle = input.foreground;

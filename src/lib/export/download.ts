@@ -9,7 +9,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => {
+  globalThis.setTimeout(() => {
     revokeObjectUrl(url);
   }, 1_000);
 }

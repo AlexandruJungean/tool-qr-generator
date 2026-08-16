@@ -168,6 +168,7 @@ export function PayloadFields({
               value={form.wifiPassword}
               onChange={(event) => patch({ wifiPassword: event.target.value })}
               error={errorFor("wifiPassword")}
+              hint="Shown so you can check it. Nothing is uploaded."
             />
           ) : null}
           <details className="rounded-md bg-white/[0.03] p-3">

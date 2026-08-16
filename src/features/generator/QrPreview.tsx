@@ -5,6 +5,7 @@ import type { CornerStyle, ModuleStyle } from "@/lib/qr/defaults";
 import type { EncodedQr } from "@/lib/qr/encode";
 import { paintLogo, paintQr } from "@/lib/qr/render";
 import type { ProcessedLogo } from "@/lib/images/process";
+import type { GeneratorStatus } from "./useGenerator";
 
 const PREVIEW_PIXELS = 360;
 
@@ -20,7 +21,7 @@ export function QrPreview({
   logoModules,
 }: {
   encoded: EncodedQr | null;
-  status: "empty" | "editing" | "invalid" | "preview";
+  status: GeneratorStatus;
   quietZoneModules: number;
   foreground: string;
   background: string;

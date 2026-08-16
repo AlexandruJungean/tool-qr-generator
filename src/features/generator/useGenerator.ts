@@ -19,7 +19,12 @@ import { evaluateCompatibilityWarnings } from "@/lib/qr/warnings";
 import type { PayloadType } from "@/types/payload";
 import { emptyForm, serializeForm, type GeneratorForm } from "./form";
 
-export type GeneratorStatus = "empty" | "editing" | "invalid" | "preview";
+export type GeneratorStatus =
+  | "empty"
+  | "editing"
+  | "invalid"
+  | "preview"
+  | "exported";
 
 type SettledEncode =
   | { kind: "empty" }
@@ -63,6 +68,8 @@ export function useGenerator() {
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [exportedKey, setExportedKey] = useState<string | null>(null);
+  const [logoBusy, setLogoBusy] = useState(false);
   const [settled, setSettled] = useState<SettledEncode>({ kind: "empty" });
   const [focusEpoch, setFocusEpoch] = useState(0);
   const jobs = useRef(createJobGate());
@@ -134,14 +141,29 @@ export function useGenerator() {
         : null;
   const errorField =
     serialized.kind === "invalid" ? serialized.field : undefined;
+  const currentExportKey = [
+    payload ?? "",
+    foreground,
+    background,
+    moduleStyle,
+    cornerStyle,
+    String(quietZoneModules),
+    String(exportSize),
+    logo ? `${logo.width}x${logo.height}:${logo.bytes.byteLength}` : "",
+    String(logoSideRatio),
+  ].join("|");
+  const visibleExportNotice =
+    exportNotice && exportedKey === currentExportKey ? exportNotice : null;
   const status: GeneratorStatus =
     serialized.kind === "empty"
       ? "empty"
       : errorMessage
         ? "invalid"
-        : canExport
-          ? "preview"
-          : "editing";
+        : canExport && visibleExportNotice
+          ? "exported"
+          : canExport
+            ? "preview"
+            : "editing";
 
   const logoModules = encoded
     ? logoModuleSize(encoded.moduleCount, logoSideRatio)
@@ -166,39 +188,52 @@ export function useGenerator() {
 
   async function addLogo(file: File): Promise<void> {
     const job = logoJobs.current.next();
+    setLogoBusy(true);
     setLogoError(null);
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const { processLogoBytes } = await import("@/lib/images/process");
-    const result = await processLogoBytes(bytes, {
-      filename: file.name,
-      mediaType: file.type,
-    });
-    if (!logoJobs.current.isCurrent(job)) {
-      return;
-    }
-    if (!result.ok) {
-      setLogoError(result.error.message);
-      return;
-    }
-    if (!logo) {
-      setEcBeforeLogo(errorCorrection);
-    }
-    setLogo(result.value);
-    if (errorCorrection !== GENERATOR_DEFAULTS.errorCorrectionWithLogo) {
-      setErrorCorrection(GENERATOR_DEFAULTS.errorCorrectionWithLogo);
-      setRaisedEcForLogo(true);
-      setLogoNotice(
-        "Error correction was raised to H because a logo was added. This is a proposed default, not a scan guarantee.",
-      );
-    } else {
-      setLogoNotice(
-        "Error correction is already H, the proposed default when a logo is added. This is not a scan guarantee.",
-      );
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const { processLogoBytes } = await import("@/lib/images/process");
+      const result = await processLogoBytes(bytes, {
+        filename: file.name,
+        mediaType: file.type,
+      });
+      if (!logoJobs.current.isCurrent(job)) {
+        return;
+      }
+      if (!result.ok) {
+        setLogoError(result.error.message);
+        return;
+      }
+      if (!logo) {
+        setEcBeforeLogo(errorCorrection);
+      }
+      setLogo(result.value);
+      if (errorCorrection !== GENERATOR_DEFAULTS.errorCorrectionWithLogo) {
+        setErrorCorrection(GENERATOR_DEFAULTS.errorCorrectionWithLogo);
+        setRaisedEcForLogo(true);
+        setLogoNotice(
+          "Error correction was raised to H because a logo was added. This is a proposed default, not a scan guarantee.",
+        );
+      } else {
+        setLogoNotice(
+          "Error correction is already H, the proposed default when a logo is added. This is not a scan guarantee.",
+        );
+      }
+    } catch {
+      if (!logoJobs.current.isCurrent(job)) {
+        return;
+      }
+      setLogoError("The logo could not be checked in this browser.");
+    } finally {
+      if (logoJobs.current.isCurrent(job)) {
+        setLogoBusy(false);
+      }
     }
   }
 
   function removeLogo(): void {
     logoJobs.current.next();
+    setLogoBusy(false);
     setLogo(null);
     setLogoError(null);
     if (
@@ -217,6 +252,7 @@ export function useGenerator() {
     setSettled({ kind: "empty" });
     setExportError(null);
     setExportNotice(null);
+    setExportedKey(null);
     setFocusEpoch((epoch) => epoch + 1);
   }
 
@@ -232,6 +268,7 @@ export function useGenerator() {
     setErrorCorrection(GENERATOR_DEFAULTS.errorCorrection);
     setExportSize(GENERATOR_DEFAULTS.exportSize);
     setLogo(null);
+    setLogoBusy(false);
     setLogoNotice(null);
     setLogoError(null);
     setLogoSideRatio(GENERATOR_DEFAULTS.logoSideRatio);
@@ -240,6 +277,7 @@ export function useGenerator() {
     setCustomizeOpen(false);
     setExportError(null);
     setExportNotice(null);
+    setExportedKey(null);
     setSettled({ kind: "empty" });
     setFocusEpoch((epoch) => epoch + 1);
   }
@@ -255,6 +293,8 @@ export function useGenerator() {
       return;
     }
     setExportError(null);
+    setExportNotice(null);
+    setExportedKey(null);
     const canvas = document.createElement("canvas");
     canvas.width = exportSize;
     canvas.height = exportSize;
@@ -289,6 +329,7 @@ export function useGenerator() {
       return;
     }
     downloadBlob(blob, "qrmint.png");
+    setExportedKey(currentExportKey);
     setExportNotice("Downloaded qrmint.png.");
   }
 
@@ -297,6 +338,8 @@ export function useGenerator() {
       return;
     }
     setExportError(null);
+    setExportNotice(null);
+    setExportedKey(null);
     const svg = serializeRestrictedSvg({
       modules: encoded.modules,
       quietZoneModules,
@@ -320,6 +363,7 @@ export function useGenerator() {
       new Blob([svg.value], { type: "image/svg+xml;charset=utf-8" }),
       "qrmint.svg",
     );
+    setExportedKey(currentExportKey);
     setExportNotice("Downloaded qrmint.svg.");
   }
 
@@ -343,6 +387,7 @@ export function useGenerator() {
     exportSize,
     setExportSize,
     logo,
+    logoBusy,
     logoNotice,
     logoError,
     logoSideRatio,
@@ -368,7 +413,7 @@ export function useGenerator() {
     warnings,
     canExport,
     exportError,
-    exportNotice,
+    exportNotice: visibleExportNotice,
     downloadPng,
     downloadSvg,
     focusEpoch,

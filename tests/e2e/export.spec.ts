@@ -48,6 +48,31 @@ test.describe("exports and logo", () => {
     const svgDecoded = jsQR(raster.data, raster.width, raster.height);
     expect(svgDecoded?.data).toBe("https://example.com/export-ui");
     expect(pngDecoded?.data).toBe("https://example.com/export-ui");
+    await expect(page.getByText("Downloaded qrmint.svg.")).toBeVisible();
+  });
+
+  test("rounded PNG download recovers the typed URL", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/rounded-ui");
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
+    await page.locator("summary", { hasText: "Customize" }).click();
+    await page.getByRole("radio", { name: "Rounded" }).first().check();
+    await page.getByRole("radio", { name: "Rounded" }).nth(1).check();
+    await page.locator("#export-size").selectOption("512");
+
+    const pngDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download PNG" }).click();
+    const pngFile = await pngDownload;
+    const pngBytes = await downloadBytes(pngFile);
+    const pngImage = decodePng(pngBytes);
+    const pngDecoded = jsQR(
+      new Uint8ClampedArray(pngImage.data),
+      pngImage.width,
+      pngImage.height,
+      { inversionAttempts: "attemptBoth" },
+    );
+    expect(pngDecoded?.data).toBe("https://example.com/rounded-ui");
+    await expect(page.getByText("Downloaded qrmint.png.")).toBeVisible();
   });
 
   test("adding a PNG logo raises error correction to H with a visible notice", async ({

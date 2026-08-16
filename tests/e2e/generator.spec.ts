@@ -52,6 +52,7 @@ test.describe("generator happy path", () => {
     await page.locator("#payload-url").fill("https://example.com/desktop");
     await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeInViewport();
+    await expect(page.locator("summary", { hasText: "Customize" })).toBeInViewport();
   });
 });
 
