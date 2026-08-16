@@ -31,14 +31,21 @@ export function Generator() {
     logo,
     logoNotice,
     logoError,
+    logoSideRatio,
+    setLogoSideRatio,
     addLogo,
     removeLogo,
+    customizeOpen,
+    setCustomizeOpen,
     status,
     errorMessage,
+    errorField,
     encoded,
     logoModules,
     warnings,
     canExport,
+    exportError,
+    exportNotice,
     downloadPng,
     downloadSvg,
     focusEpoch,
@@ -59,11 +66,16 @@ export function Generator() {
               form={form}
               setForm={setForm}
               errorMessage={errorMessage}
+              errorField={errorField}
               inputRef={inputRef}
             />
           </div>
         </section>
-        <section className="space-y-3" aria-label="Preview">
+        <section
+          className="space-y-3"
+          aria-label="Preview"
+          aria-busy={status === "editing"}
+        >
           <div className="rounded-lg bg-white p-3">
             <QrPreview
               encoded={encoded}
@@ -91,10 +103,19 @@ export function Generator() {
         aria-label="Export"
       >
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-end">
+          <p id="export-status" className="sr-only">
+            {exportError
+              ? exportError
+              : !canExport
+                ? (errorMessage ??
+                  "Export is disabled until the current input is valid.")
+                : (exportNotice ?? "Export is ready for the current payload.")}
+          </p>
           <button
             type="button"
             className="rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-background-deep disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!canExport}
+            aria-describedby="export-status"
             onClick={() => {
               void downloadPng();
             }}
@@ -126,6 +147,7 @@ export function Generator() {
             type="button"
             className="rounded-md border border-white/15 px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!canExport}
+            aria-describedby="export-status"
             onClick={downloadSvg}
           >
             Download SVG
@@ -138,9 +160,21 @@ export function Generator() {
             Reset
           </button>
         </div>
+        {exportError ? (
+          <p className="text-sm text-error" role="alert">
+            {exportError}
+          </p>
+        ) : null}
+        {exportNotice ? (
+          <p className="text-sm text-text-secondary" role="status">
+            {exportNotice}
+          </p>
+        ) : null}
       </div>
 
       <CustomizePanel
+        open={customizeOpen}
+        onOpenChange={setCustomizeOpen}
         foreground={foreground}
         setForeground={setForeground}
         background={background}
@@ -156,6 +190,8 @@ export function Generator() {
         logo={logo}
         logoNotice={logoNotice}
         logoError={logoError}
+        logoSideRatio={logoSideRatio}
+        setLogoSideRatio={setLogoSideRatio}
         addLogo={addLogo}
         removeLogo={removeLogo}
       />

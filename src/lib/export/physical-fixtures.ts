@@ -1,11 +1,20 @@
-import { encodePng } from "@/lib/images/png";
+import { decodePng, encodePng } from "@/lib/images/png";
 import { serializePayload, type PayloadInput } from "@/lib/qr";
 import { GENERATOR_DEFAULTS } from "@/lib/qr/defaults";
 import { encodeQrPayload } from "@/lib/qr/encode";
-import {
-  overlayCenterCover,
-  rasterizeToPixelSize,
-} from "@/lib/qr/raster";
+import { overlayCenterRaster, rasterizeToPixelSize } from "@/lib/qr/raster";
+
+function solidRgba(
+  width: number,
+  height: number,
+  rgba: readonly [number, number, number, number],
+): Uint8Array {
+  const data = new Uint8Array(width * height * 4);
+  for (let index = 0; index < width * height; index += 1) {
+    data.set(rgba, index * 4);
+  }
+  return data;
+}
 
 export const PHYSICAL_FIXTURES: Array<{
   id: string;
@@ -65,7 +74,16 @@ export function preparePhysicalFixture(
     GENERATOR_DEFAULTS.exportSize,
   );
   if (options.logo) {
-    overlayCenterCover(image, GENERATOR_DEFAULTS.logoSideRatio);
+    const mark = encodePng({
+      width: 16,
+      height: 16,
+      data: solidRgba(16, 16, [241, 244, 244, 255]),
+    });
+    overlayCenterRaster(
+      image,
+      decodePng(mark),
+      GENERATOR_DEFAULTS.logoSideRatio,
+    );
   }
   return {
     payload: serialized.value,

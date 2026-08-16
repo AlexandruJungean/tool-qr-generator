@@ -10,9 +10,9 @@ auto-publish remain absent. Physical checks and WebKit are still open.
 
 ## Environments
 
-- Local development will use the port selected by the future scaffold.
-- Preview will use a Netlify Deploy Preview only after activation gates pass.
-- Production is planned for `https://qr.alexjungean.com`; it is not deployed.
+- Local development uses `npm run dev` (Next.js default port).
+- Production is published at `https://qr.alexjungean.com` from the Netlify site
+  `qrmint-134`. Git-linked Deploy Previews remain off.
 
 ## Activation gates
 

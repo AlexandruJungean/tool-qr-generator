@@ -52,23 +52,17 @@ export function serializePhone(input: PhoneInput): SerializeResult {
 
   const number = normalizeSubscriber(input.number);
   if (!number) {
-    return fail("EMPTY", "Phone number is required.");
+    return fail("EMPTY", "Phone number is required.", "number");
   }
   if (hasDisallowedControls(number)) {
     return fail(
       "CONTROL_CHARACTERS",
       "Phone number contains disallowed characters.",
+      "number",
     );
   }
 
   if (isGlobalNumber(number)) {
-    if (input.phoneContext !== undefined && input.phoneContext !== "") {
-      const context = normalizeNfc(input.phoneContext).trim();
-      if (!isPhoneContext(context)) {
-        return fail("INVALID_PHONE_CONTEXT", "phone-context is not valid.");
-      }
-      return ok(`tel:${number};phone-context=${context}`);
-    }
     return ok(`tel:${number}`);
   }
 
@@ -76,6 +70,7 @@ export function serializePhone(input: PhoneInput): SerializeResult {
     return fail(
       "INVALID_NUMBER",
       "Phone number must be a global +number or a local number.",
+      "number",
     );
   }
 
@@ -83,12 +78,17 @@ export function serializePhone(input: PhoneInput): SerializeResult {
     return fail(
       "PHONE_CONTEXT_REQUIRED",
       "Local numbers require phone-context.",
+      "phoneContext",
     );
   }
 
   const context = normalizeNfc(input.phoneContext).trim();
   if (hasDisallowedControls(context) || !isPhoneContext(context)) {
-    return fail("INVALID_PHONE_CONTEXT", "phone-context is not valid.");
+    return fail(
+      "INVALID_PHONE_CONTEXT",
+      "phone-context is not valid.",
+      "phoneContext",
+    );
   }
 
   return ok(`tel:${number};phone-context=${context}`);

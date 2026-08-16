@@ -1,9 +1,18 @@
-import { ERROR_CORRECTION_LEVELS, type CornerStyle, type ErrorCorrectionLevel, type ModuleStyle } from "@/lib/qr/defaults";
+import { useState } from "react";
+import {
+  ERROR_CORRECTION_LEVELS,
+  GENERATOR_DEFAULTS,
+  type CornerStyle,
+  type ErrorCorrectionLevel,
+  type ModuleStyle,
+} from "@/lib/qr/defaults";
 import type { ProcessedLogo } from "@/lib/images/process";
 import { MIN_QUIET_ZONE_MODULES } from "@/lib/qr/quiet-zone";
 import { normalizeHexColor } from "@/lib/export/svg-model";
 
 export function CustomizePanel({
+  open,
+  onOpenChange,
   foreground,
   setForeground,
   background,
@@ -19,9 +28,13 @@ export function CustomizePanel({
   logo,
   logoNotice,
   logoError,
+  logoSideRatio,
+  setLogoSideRatio,
   addLogo,
   removeLogo,
 }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   foreground: string;
   setForeground: (value: string) => void;
   background: string;
@@ -37,11 +50,19 @@ export function CustomizePanel({
   logo: ProcessedLogo | null;
   logoNotice: string | null;
   logoError: string | null;
+  logoSideRatio: number;
+  setLogoSideRatio: (value: number) => void;
   addLogo: (file: File) => Promise<void>;
   removeLogo: () => void;
 }) {
   return (
-    <details className="rounded-lg bg-white/[0.03] p-4">
+    <details
+      className="rounded-lg bg-white/[0.03] p-4"
+      open={open}
+      onToggle={(event) =>
+        onOpenChange((event.currentTarget as HTMLDetailsElement).open)
+      }
+    >
       <summary className="cursor-pointer font-display text-base font-semibold">
         Customize
       </summary>
@@ -114,13 +135,38 @@ export function CustomizePanel({
             }}
           />
           {logo ? (
-            <button
-              type="button"
-              className="mt-2 text-sm text-brand underline"
-              onClick={removeLogo}
-            >
-              Remove logo
-            </button>
+            <div className="mt-3 space-y-2">
+              <button
+                type="button"
+                className="text-sm text-brand underline"
+                onClick={removeLogo}
+              >
+                Remove logo
+              </button>
+              <div>
+                <label htmlFor="qr-logo-size" className="text-sm font-semibold">
+                  Logo size
+                </label>
+                <input
+                  id="qr-logo-size"
+                  type="range"
+                  min={GENERATOR_DEFAULTS.minLogoSideRatio}
+                  max={GENERATOR_DEFAULTS.maxLogoSideRatio}
+                  step={0.01}
+                  aria-valuemin={GENERATOR_DEFAULTS.minLogoSideRatio}
+                  aria-valuemax={GENERATOR_DEFAULTS.maxLogoSideRatio}
+                  aria-valuenow={logoSideRatio}
+                  className="mt-1 w-full"
+                  value={logoSideRatio}
+                  onChange={(event) =>
+                    setLogoSideRatio(Number(event.target.value))
+                  }
+                />
+                <p className="mt-1 text-xs text-text-muted">
+                  Larger logos can trigger the coverage heuristic.
+                </p>
+              </div>
+            </div>
           ) : null}
           {logoNotice ? (
             <p className="mt-2 text-sm text-text-secondary" role="status">
@@ -194,6 +240,14 @@ function ColorField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const [draft, setDraft] = useState(value);
+  const [seenValue, setSeenValue] = useState(value);
+  if (value !== seenValue) {
+    setSeenValue(value);
+    setDraft(value);
+  }
+  const valid = normalizeHexColor(draft);
+
   return (
     <div>
       <label htmlFor={id} className="text-sm font-semibold">
@@ -210,17 +264,28 @@ function ColorField({
         <input
           id={`${id}-hex`}
           aria-label={`${label} hex`}
+          aria-invalid={Boolean(draft) && !valid}
+          aria-describedby={!valid ? `${id}-hex-error` : undefined}
           className="w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
-          value={value}
+          value={draft}
           spellCheck={false}
           autoComplete="off"
           onChange={(event) => {
             const next = event.target.value;
+            setDraft(next);
             const normalized = normalizeHexColor(next);
-            onChange(normalized ?? next);
+            if (normalized) {
+              onChange(normalized);
+            }
           }}
+          onBlur={() => setDraft(value)}
         />
       </div>
+      {draft && !valid ? (
+        <p id={`${id}-hex-error`} className="mt-1 text-sm text-error" role="alert">
+          Use #RGB or #RRGGBB.
+        </p>
+      ) : null}
     </div>
   );
 }

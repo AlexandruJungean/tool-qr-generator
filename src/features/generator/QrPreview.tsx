@@ -53,17 +53,17 @@ export function QrPreview({
       pixelSize: PREVIEW_PIXELS,
     });
     if (logo) {
-      void paintLogo(context, {
-        pngBytes: logo.bytes,
-        moduleCount: encoded.moduleCount,
-        quietZoneModules,
-        logoModules,
-        pixelSize: PREVIEW_PIXELS,
-      }).then(() => {
-        if (cancelled) {
-          return;
-        }
-      });
+      void paintLogo(
+        context,
+        {
+          pngBytes: logo.bytes,
+          moduleCount: encoded.moduleCount,
+          quietZoneModules,
+          logoModules,
+          pixelSize: PREVIEW_PIXELS,
+        },
+        () => cancelled,
+      );
     }
     return () => {
       cancelled = true;
@@ -87,7 +87,9 @@ export function QrPreview({
       >
         {status === "invalid"
           ? "Export is disabled until the current input is valid."
-          : "A live preview appears when the payload is valid."}
+          : status === "editing"
+            ? "Updating the preview for the current input."
+            : "A live preview appears when the payload is valid."}
       </div>
     );
   }
@@ -98,6 +100,7 @@ export function QrPreview({
       className="mx-auto block h-auto w-full max-w-xs"
       role="img"
       aria-label="QR code preview"
+      aria-busy={status === "editing"}
     />
   );
 }

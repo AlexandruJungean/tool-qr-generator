@@ -115,3 +115,24 @@ export function overlayCenterCover(
     }
   }
 }
+
+export function overlayCenterRaster(
+  image: { data: Uint8ClampedArray; width: number; height: number },
+  logo: { data: Uint8Array; width: number; height: number },
+  sideRatio: number,
+): void {
+  const side = Math.max(1, Math.round(image.width * sideRatio));
+  const origin = Math.floor((image.width - side) / 2);
+  for (let y = 0; y < side; y += 1) {
+    for (let x = 0; x < side; x += 1) {
+      const sx = Math.min(logo.width - 1, Math.floor((x / side) * logo.width));
+      const sy = Math.min(logo.height - 1, Math.floor((y / side) * logo.height));
+      const src = (sy * logo.width + sx) * 4;
+      const dest = ((origin + y) * image.width + (origin + x)) * 4;
+      image.data[dest] = logo.data[src]!;
+      image.data[dest + 1] = logo.data[src + 1]!;
+      image.data[dest + 2] = logo.data[src + 2]!;
+      image.data[dest + 3] = logo.data[src + 3] ?? 255;
+    }
+  }
+}

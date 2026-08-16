@@ -58,6 +58,24 @@ describe("serializeVCard", () => {
     )).not.toThrow();
   });
 
+  it("rejects oversized FN and control characters in N and ADR", () => {
+    expect(
+      serializeVCard({ formattedName: "A".repeat(1025) }).ok,
+    ).toBe(false);
+    expect(
+      serializeVCard({
+        formattedName: "Jane",
+        name: { given: "a\u0007b" },
+      }).ok,
+    ).toBe(false);
+    expect(
+      serializeVCard({
+        formattedName: "Jane",
+        address: { street: "1\u0007 Main" },
+      }).ok,
+    ).toBe(false);
+  });
+
   it("normalizes fields to NFC", () => {
     const result = serializeVCard({ formattedName: "cafe\u0301" });
     expect(result).toEqual({

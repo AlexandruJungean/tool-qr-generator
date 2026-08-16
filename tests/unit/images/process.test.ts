@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decodeJpeg, jpegContainsExif } from "@/lib/images/decode-jpeg";
-import { decodePng, pngContainsAncillary, readPngSize } from "@/lib/images/png";
+import { deflate } from "pako";
+import { decodePng, inflateBounded, pngContainsAncillary, readPngSize } from "@/lib/images/png";
 import { bytesEqual, processLogoBytes } from "@/lib/images/process";
 import {
   jpegWithExif,
@@ -80,6 +81,13 @@ describe("logo decode and re-encode", () => {
     expect(processed.value.format).toBe("png");
     expect(bytesEqual(processed.value.bytes, source)).toBe(false);
     expect(decodePng(processed.value.bytes).width).toBe(2);
+  });
+
+  it("caps PNG inflate output to the expected size", () => {
+    const raw = new Uint8Array(1000).fill(7);
+    const compressed = deflate(raw);
+    expect(() => inflateBounded(compressed, 10)).toThrow(/expected decompressed size/);
+    expect(inflateBounded(compressed, raw.length)).toEqual(raw);
   });
 
   it("still validates a clean PNG happy path", async () => {

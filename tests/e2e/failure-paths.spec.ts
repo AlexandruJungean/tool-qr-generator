@@ -64,5 +64,21 @@ test.describe("generator failure paths", () => {
     expect(headers["content-security-policy"]).toContain("default-src 'self'");
     expect(headers["content-security-policy"]).not.toContain("report-uri");
     expect(headers["x-powered-by"]).toBeUndefined();
+    expect(headers["strict-transport-security"]).toContain("max-age=31536000");
+  });
+
+  test("places phone-context and Wi-Fi password errors on the causing field", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("radio", { name: "Phone" }).click();
+    await page.locator("#payload-phone").fill("5550100");
+    await expect(page.locator("#payload-phone-context-error")).toBeVisible();
+    await expect(page.locator("#payload-phone-error")).toHaveCount(0);
+
+    await page.getByRole("radio", { name: "Wi-Fi" }).click();
+    await page.locator("#payload-wifi-ssid").fill("Cafe");
+    await expect(page.locator("#payload-wifi-password-error")).toBeVisible();
+    await expect(page.locator("#payload-wifi-ssid-error")).toHaveCount(0);
   });
 });

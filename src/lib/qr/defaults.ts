@@ -21,4 +21,6 @@ export const GENERATOR_DEFAULTS = {
   exportSize: 1024 as ExportSize,
   debounceMs: 250,
   logoSideRatio: 0.28,
+  minLogoSideRatio: 0.16,
+  maxLogoSideRatio: 0.5,
 } as const;

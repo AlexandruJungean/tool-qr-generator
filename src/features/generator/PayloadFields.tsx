@@ -6,15 +6,26 @@ export function PayloadFields({
   form,
   setForm,
   errorMessage,
+  errorField,
   inputRef,
 }: {
   form: GeneratorForm;
   setForm: Dispatch<SetStateAction<GeneratorForm>>;
   errorMessage: string | null;
+  errorField?: string;
   inputRef: Ref<HTMLInputElement | HTMLTextAreaElement>;
 }) {
   const patch = (update: Partial<GeneratorForm>) => {
     setForm((current) => ({ ...current, ...update }));
+  };
+  const errorFor = (field: string, primary = false) => {
+    if (!errorMessage) {
+      return null;
+    }
+    if (errorField) {
+      return errorField === field ? errorMessage : null;
+    }
+    return primary ? errorMessage : null;
   };
 
   switch (form.type) {
@@ -30,7 +41,7 @@ export function PayloadFields({
           placeholder="https://example.com"
           value={form.url}
           onChange={(event) => patch({ url: event.target.value })}
-          error={errorMessage}
+          error={errorFor("url", true)}
           hint="Requires an explicit http:// or https:// scheme."
         />
       );
@@ -42,7 +53,7 @@ export function PayloadFields({
           ref={inputRef as Ref<HTMLTextAreaElement>}
           value={form.text}
           onChange={(event) => patch({ text: event.target.value })}
-          error={errorMessage}
+          error={errorFor("text", true)}
         />
       );
     case "email":
@@ -55,7 +66,7 @@ export function PayloadFields({
             ref={inputRef as Ref<HTMLInputElement>}
             value={form.emailTo}
             onChange={(event) => patch({ emailTo: event.target.value })}
-            error={errorMessage}
+            error={errorFor("emailTo", true)}
           />
           <TextField
             id="payload-email-subject"
@@ -80,7 +91,7 @@ export function PayloadFields({
             ref={inputRef as Ref<HTMLInputElement>}
             value={form.phoneNumber}
             onChange={(event) => patch({ phoneNumber: event.target.value })}
-            error={errorMessage}
+            error={errorFor("phoneNumber", true)}
             hint="Prefer a global number starting with +."
           />
           <TextField
@@ -88,7 +99,8 @@ export function PayloadFields({
             label="Phone context"
             value={form.phoneContext}
             onChange={(event) => patch({ phoneContext: event.target.value })}
-            hint="Required for local numbers."
+            error={errorFor("phoneContext")}
+            hint="Required for local numbers. Ignored for global +numbers."
           />
         </div>
       );
@@ -97,24 +109,26 @@ export function PayloadFields({
         <div className="space-y-4">
           <TextField
             id="payload-sms"
-            label="Recipient"
+            label="Recipients"
             ref={inputRef as Ref<HTMLInputElement>}
             value={form.smsRecipients}
             onChange={(event) => patch({ smsRecipients: event.target.value })}
-            error={errorMessage}
-            hint="Use a global +number, or add phone-context for a local number."
+            error={errorFor("smsRecipients", true)}
+            hint="Use a global +number, or add phone-context for a local number. Separate multiple numbers with commas."
           />
           <TextField
             id="payload-sms-context"
             label="Phone context"
             value={form.phoneContext}
             onChange={(event) => patch({ phoneContext: event.target.value })}
+            error={errorFor("phoneContext")}
           />
           <TextAreaField
             id="payload-sms-body"
             label="Message"
             value={form.smsBody}
             onChange={(event) => patch({ smsBody: event.target.value })}
+            error={errorFor("smsBody")}
           />
         </div>
       );
@@ -127,7 +141,7 @@ export function PayloadFields({
             ref={inputRef as Ref<HTMLInputElement>}
             value={form.wifiSsid}
             onChange={(event) => patch({ wifiSsid: event.target.value })}
-            error={errorMessage}
+            error={errorFor("wifiSsid", true)}
           />
           <FieldSelect
             id="payload-wifi-auth"
@@ -153,6 +167,7 @@ export function PayloadFields({
               autoComplete="off"
               value={form.wifiPassword}
               onChange={(event) => patch({ wifiPassword: event.target.value })}
+              error={errorFor("wifiPassword")}
             />
           ) : null}
           <details className="rounded-md bg-white/[0.03] p-3">
@@ -179,7 +194,7 @@ export function PayloadFields({
             ref={inputRef as Ref<HTMLInputElement>}
             value={form.vcardFn}
             onChange={(event) => patch({ vcardFn: event.target.value })}
-            error={errorMessage}
+            error={errorFor("vcardFn", true)}
           />
           <details className="rounded-md bg-white/[0.03] p-3">
             <summary className="cursor-pointer text-sm font-semibold">

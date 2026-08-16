@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { GENERATOR_DEFAULTS } from "@/lib/qr/defaults";
+import { logoModuleSize } from "@/lib/qr/encode";
 import {
   CONTRAST_HEURISTIC,
   LOGO_COVERAGE_HEURISTIC,
@@ -53,6 +55,32 @@ describe("compatibility warning heuristics", () => {
         heuristic: true,
       },
     ]);
+  });
+
+  it("keeps the default logo ratio under the coverage warning and allows the maximum to exceed it", () => {
+    const moduleCount = 25;
+    const defaultModules = logoModuleSize(
+      moduleCount,
+      GENERATOR_DEFAULTS.logoSideRatio,
+    );
+    const maxModules = logoModuleSize(
+      moduleCount,
+      GENERATOR_DEFAULTS.maxLogoSideRatio,
+    );
+    expect(
+      logoCoverageRatio({
+        logoWidthModules: defaultModules,
+        logoHeightModules: defaultModules,
+        moduleCount,
+      }),
+    ).toBeLessThanOrEqual(LOGO_COVERAGE_HEURISTIC.warnAbove);
+    expect(
+      logoCoverageRatio({
+        logoWidthModules: maxModules,
+        logoHeightModules: maxModules,
+        moduleCount,
+      }),
+    ).toBeGreaterThan(LOGO_COVERAGE_HEURISTIC.warnAbove);
   });
 
   it("labels warnings as heuristics and never claims scan success or failure", () => {

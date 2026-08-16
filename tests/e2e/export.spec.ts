@@ -67,6 +67,8 @@ test.describe("exports and logo", () => {
     ).toBeVisible();
     await page.locator("summary", { hasText: "Expert controls" }).click();
     await expect(page.locator("#qr-ecc")).toHaveValue("H");
+    await page.locator("#qr-logo-size").fill("0.5");
+    await expect(page.getByText(/logo covers a large part/i)).toBeVisible();
     await page.getByRole("button", { name: "Remove logo" }).click();
     await expect(page.getByRole("button", { name: "Remove logo" })).toHaveCount(0);
   });

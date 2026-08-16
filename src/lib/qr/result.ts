@@ -1,6 +1,7 @@
 export type SerializeError = {
   code: string;
   message: string;
+  field?: string;
 };
 
 export type SerializeResult =
@@ -11,6 +12,13 @@ export function ok(value: string): SerializeResult {
   return { ok: true, value };
 }
 
-export function fail(code: string, message: string): SerializeResult {
-  return { ok: false, error: { code, message } };
+export function fail(
+  code: string,
+  message: string,
+  field?: string,
+): SerializeResult {
+  return {
+    ok: false,
+    error: field ? { code, message, field } : { code, message },
+  };
 }

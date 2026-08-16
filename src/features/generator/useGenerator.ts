@@ -53,9 +53,16 @@ export function useGenerator() {
   const [logo, setLogo] = useState<ProcessedLogo | null>(null);
   const [logoNotice, setLogoNotice] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoSideRatio, setLogoSideRatio] = useState<number>(
+    GENERATOR_DEFAULTS.logoSideRatio,
+  );
   const [ecBeforeLogo, setEcBeforeLogo] = useState<ErrorCorrectionLevel>(
     GENERATOR_DEFAULTS.errorCorrection,
   );
+  const [raisedEcForLogo, setRaisedEcForLogo] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [settled, setSettled] = useState<SettledEncode>({ kind: "empty" });
   const [focusEpoch, setFocusEpoch] = useState(0);
   const jobs = useRef(createJobGate());
@@ -104,11 +111,15 @@ export function useGenerator() {
   }, [serialized, errorCorrection]);
 
   const encoded =
-    serialized.kind === "valid" && settled.kind === "preview"
+    serialized.kind === "valid" &&
+    settled.kind === "preview" &&
+    settled.payload === serialized.value
       ? settled.encoded
       : null;
   const payload =
-    serialized.kind === "valid" && settled.kind === "preview"
+    serialized.kind === "valid" &&
+    settled.kind === "preview" &&
+    settled.payload === serialized.value
       ? settled.payload
       : null;
   const canExport =
@@ -116,11 +127,13 @@ export function useGenerator() {
     settled.kind === "preview" &&
     settled.payload === serialized.value;
   const errorMessage =
-    serialized.kind === "invalid" && settled.kind === "invalid"
-      ? settled.message
+    serialized.kind === "invalid"
+      ? serialized.message
       : serialized.kind === "valid" && settled.kind === "error"
         ? settled.message
         : null;
+  const errorField =
+    serialized.kind === "invalid" ? serialized.field : undefined;
   const status: GeneratorStatus =
     serialized.kind === "empty"
       ? "empty"
@@ -131,7 +144,7 @@ export function useGenerator() {
           : "editing";
 
   const logoModules = encoded
-    ? logoModuleSize(encoded.moduleCount, GENERATOR_DEFAULTS.logoSideRatio)
+    ? logoModuleSize(encoded.moduleCount, logoSideRatio)
     : 0;
 
   const warnings = useMemo(
@@ -173,8 +186,13 @@ export function useGenerator() {
     setLogo(result.value);
     if (errorCorrection !== GENERATOR_DEFAULTS.errorCorrectionWithLogo) {
       setErrorCorrection(GENERATOR_DEFAULTS.errorCorrectionWithLogo);
+      setRaisedEcForLogo(true);
       setLogoNotice(
         "Error correction was raised to H because a logo was added. This is a proposed default, not a scan guarantee.",
+      );
+    } else {
+      setLogoNotice(
+        "Error correction is already H, the proposed default when a logo is added. This is not a scan guarantee.",
       );
     }
   }
@@ -183,9 +201,13 @@ export function useGenerator() {
     logoJobs.current.next();
     setLogo(null);
     setLogoError(null);
-    if (logoNotice) {
+    if (
+      raisedEcForLogo &&
+      errorCorrection === GENERATOR_DEFAULTS.errorCorrectionWithLogo
+    ) {
       setErrorCorrection(ecBeforeLogo);
     }
+    setRaisedEcForLogo(false);
     setLogoNotice(null);
   }
 
@@ -193,6 +215,8 @@ export function useGenerator() {
     jobs.current.next();
     setForm(emptyForm(type));
     setSettled({ kind: "empty" });
+    setExportError(null);
+    setExportNotice(null);
     setFocusEpoch((epoch) => epoch + 1);
   }
 
@@ -210,6 +234,12 @@ export function useGenerator() {
     setLogo(null);
     setLogoNotice(null);
     setLogoError(null);
+    setLogoSideRatio(GENERATOR_DEFAULTS.logoSideRatio);
+    setEcBeforeLogo(GENERATOR_DEFAULTS.errorCorrection);
+    setRaisedEcForLogo(false);
+    setCustomizeOpen(false);
+    setExportError(null);
+    setExportNotice(null);
     setSettled({ kind: "empty" });
     setFocusEpoch((epoch) => epoch + 1);
   }
@@ -224,11 +254,13 @@ export function useGenerator() {
     if (!canExport || !encoded) {
       return;
     }
+    setExportError(null);
     const canvas = document.createElement("canvas");
     canvas.width = exportSize;
     canvas.height = exportSize;
     const context = canvas.getContext("2d");
     if (!context) {
+      setExportError("The PNG could not be created in this browser.");
       return;
     }
     paintQr(context, {
@@ -252,15 +284,19 @@ export function useGenerator() {
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, "image/png");
     });
-    if (blob) {
-      downloadBlob(blob, "qrmint.png");
+    if (!blob) {
+      setExportError("The PNG could not be created in this browser.");
+      return;
     }
+    downloadBlob(blob, "qrmint.png");
+    setExportNotice("Downloaded qrmint.png.");
   }
 
   function downloadSvg(): void {
     if (!canExport || !encoded) {
       return;
     }
+    setExportError(null);
     const svg = serializeRestrictedSvg({
       modules: encoded.modules,
       quietZoneModules,
@@ -277,12 +313,14 @@ export function useGenerator() {
         : undefined,
     });
     if (!svg.ok) {
+      setExportError(svg.error.message);
       return;
     }
     downloadBlob(
       new Blob([svg.value], { type: "image/svg+xml;charset=utf-8" }),
       "qrmint.svg",
     );
+    setExportNotice("Downloaded qrmint.svg.");
   }
 
   return {
@@ -307,15 +345,30 @@ export function useGenerator() {
     logo,
     logoNotice,
     logoError,
+    logoSideRatio,
+    setLogoSideRatio: (value: number) => {
+      const next = Number.isFinite(value) ? value : GENERATOR_DEFAULTS.logoSideRatio;
+      setLogoSideRatio(
+        Math.min(
+          GENERATOR_DEFAULTS.maxLogoSideRatio,
+          Math.max(GENERATOR_DEFAULTS.minLogoSideRatio, next),
+        ),
+      );
+    },
     addLogo,
     removeLogo,
+    customizeOpen,
+    setCustomizeOpen,
     status,
     errorMessage,
+    errorField,
     encoded,
     payload,
     logoModules,
     warnings,
     canExport,
+    exportError,
+    exportNotice,
     downloadPng,
     downloadSvg,
     focusEpoch,

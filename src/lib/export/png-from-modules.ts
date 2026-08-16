@@ -4,6 +4,7 @@ import {
   type Rgb,
 } from "@/lib/qr/raster";
 
+/** Square-module raster for tests and fixtures. The UI exports via canvas `paintQr`. */
 export function exportPngFromModules(
   modules: readonly (readonly boolean[])[],
   quietZoneModules: number,

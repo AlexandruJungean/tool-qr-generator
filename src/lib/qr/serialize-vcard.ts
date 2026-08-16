@@ -96,7 +96,19 @@ function structuredProperty(
   if (parts.every((part) => part === undefined || normalizeNfc(part) === "")) {
     return null;
   }
-  const escaped = parts.map((part) => escapeText(normalizeNfc(part ?? "")));
+  const normalized = parts.map((part) => normalizeNfc(part ?? ""));
+  for (const value of normalized) {
+    if (!value) {
+      continue;
+    }
+    if (hasStrictControls(value.replace(/\r\n|\n|\r/g, ""))) {
+      throw new Error("CONTROL");
+    }
+    if (utf8ByteLength(value) > PAYLOAD_LIMITS.maxFieldUtf8Bytes) {
+      throw new Error("TOO_LONG");
+    }
+  }
+  const escaped = normalized.map((value) => escapeText(value));
   return foldLine(`${name}:${escaped.join(";")}`);
 }
 
@@ -111,6 +123,9 @@ export function serializeVCard(input: VCardInput): SerializeResult {
   }
   if (hasStrictControls(formattedName)) {
     return fail("CONTROL_CHARACTERS", "FN contains disallowed characters.");
+  }
+  if (utf8ByteLength(formattedName) > PAYLOAD_LIMITS.maxFieldUtf8Bytes) {
+    return fail("TOO_LONG", "FN exceeds the maximum field size.");
   }
 
   try {

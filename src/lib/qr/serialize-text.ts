@@ -1,6 +1,6 @@
 import { PAYLOAD_LIMITS } from "./limits";
 import { fail, ok, type SerializeResult } from "./result";
-import { normalizeNfc, utf8ByteLength } from "./unicode";
+import { hasDisallowedControls, normalizeNfc, utf8ByteLength } from "./unicode";
 
 export function serializeText(input: { text: string }): SerializeResult {
   if (typeof input.text !== "string") {
@@ -10,6 +10,12 @@ export function serializeText(input: { text: string }): SerializeResult {
   const normalized = normalizeNfc(input.text);
   if (normalized.length === 0) {
     return fail("EMPTY", "Text is required.");
+  }
+  if (hasDisallowedControls(normalized)) {
+    return fail(
+      "CONTROL_CHARACTERS",
+      "Text contains disallowed control or bidi characters.",
+    );
   }
   if (utf8ByteLength(normalized) > PAYLOAD_LIMITS.maxTextUtf8Bytes) {
     return fail(

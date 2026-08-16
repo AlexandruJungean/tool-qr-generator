@@ -63,11 +63,15 @@ export async function paintLogo(
     logoModules: number;
     pixelSize: number;
   },
+  isCancelled?: () => boolean,
 ): Promise<void> {
   const bitmap = await createImageBitmap(
     new Blob([Uint8Array.from(input.pngBytes)], { type: "image/png" }),
   );
   try {
+    if (isCancelled?.()) {
+      return;
+    }
     const quietZoneModules = enforcedQuietZone(input.quietZoneModules);
     const sizeModules = input.moduleCount + quietZoneModules * 2;
     const modulePx = input.pixelSize / sizeModules;

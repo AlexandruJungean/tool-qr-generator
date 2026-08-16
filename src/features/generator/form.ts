@@ -171,6 +171,34 @@ export function userMessageFor(code: string): string {
   }
 }
 
+function formFieldFor(
+  type: PayloadType,
+  field: string | undefined,
+): string | undefined {
+  if (!field) {
+    return undefined;
+  }
+  if (type === "phone" && field === "number") {
+    return "phoneNumber";
+  }
+  if (type === "sms" && field === "recipients") {
+    return "smsRecipients";
+  }
+  if (field === "phoneContext") {
+    return "phoneContext";
+  }
+  if (field === "password") {
+    return "wifiPassword";
+  }
+  if (field === "ssid") {
+    return "wifiSsid";
+  }
+  if (field === "body") {
+    return "smsBody";
+  }
+  return field;
+}
+
 export function serializeForm(form: GeneratorForm) {
   const payload = formToPayload(form);
   if (!payload) {
@@ -182,6 +210,7 @@ export function serializeForm(form: GeneratorForm) {
       kind: "invalid" as const,
       message: userMessageFor(result.error.code) || result.error.message,
       code: result.error.code,
+      field: formFieldFor(form.type, result.error.field),
     };
   }
   return { kind: "valid" as const, value: result.value };

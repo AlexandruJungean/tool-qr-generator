@@ -14,5 +14,28 @@ describe("NFC normalization", () => {
     expect(
       serializePayload({ type: "url", url: `https://example.com/${nfd}` }),
     ).toEqual(serializePayload({ type: "url", url: `https://example.com/${nfc}` }));
+    expect(
+      serializePayload({ type: "email", to: "user@example.com", subject: nfd }),
+    ).toEqual(
+      serializePayload({ type: "email", to: "user@example.com", subject: nfc }),
+    );
+    expect(
+      serializePayload({
+        type: "wifi",
+        ssid: nfd,
+        authentication: "WPA",
+        password: "secret",
+      }),
+    ).toEqual(
+      serializePayload({
+        type: "wifi",
+        ssid: nfc,
+        authentication: "WPA",
+        password: "secret",
+      }),
+    );
+    expect(serializePayload({ type: "vcard", formattedName: nfd })).toEqual(
+      serializePayload({ type: "vcard", formattedName: nfc }),
+    );
   });
 });

@@ -29,7 +29,11 @@ export function serializeSms(input: SmsInput): SerializeResult {
       phoneContext: input.phoneContext,
     });
     if (!tel.ok) {
-      return tel;
+      return fail(
+        tel.error.code,
+        tel.error.message,
+        tel.error.field === "phoneContext" ? "phoneContext" : "recipients",
+      );
     }
     encodedRecipients.push(tel.value.slice("tel:".length));
   }
@@ -39,10 +43,18 @@ export function serializeSms(input: SmsInput): SerializeResult {
   if (input.body !== undefined) {
     const body = crlfNormalize(normalizeNfc(input.body));
     if (hasDisallowedControls(body.replace(/\r\n/g, ""))) {
-      return fail("CONTROL_CHARACTERS", "SMS body contains disallowed characters.");
+      return fail(
+        "CONTROL_CHARACTERS",
+        "SMS body contains disallowed characters.",
+        "body",
+      );
     }
     if (utf8ByteLength(body) > PAYLOAD_LIMITS.maxFieldUtf8Bytes) {
-      return fail("TOO_LONG", "SMS body exceeds the maximum field size.");
+      return fail(
+        "TOO_LONG",
+        "SMS body exceeds the maximum field size.",
+        "body",
+      );
     }
     uri += `?body=${percentEncodeUtf8(body)}`;
   }

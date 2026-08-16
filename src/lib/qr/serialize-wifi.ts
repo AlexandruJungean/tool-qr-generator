@@ -36,13 +36,17 @@ export function serializeWifi(input: WifiInput): SerializeResult {
 
   const ssid = normalizeNfc(input.ssid);
   if (!ssid) {
-    return fail("EMPTY", "SSID is required.");
+    return fail("EMPTY", "SSID is required.", "ssid");
   }
   if (hasDisallowedControls(ssid)) {
-    return fail("CONTROL_CHARACTERS", "SSID contains disallowed characters.");
+    return fail(
+      "CONTROL_CHARACTERS",
+      "SSID contains disallowed characters.",
+      "ssid",
+    );
   }
   if (utf8ByteLength(ssid) > PAYLOAD_LIMITS.maxWifiSsidBytes) {
-    return fail("TOO_LONG", "SSID exceeds 32 UTF-8 bytes.");
+    return fail("TOO_LONG", "SSID exceeds 32 UTF-8 bytes.", "ssid");
   }
 
   const fields = [`T:${escapeWifi(input.authentication)}`, `S:${escapeWifi(ssid)}`];
@@ -52,21 +56,27 @@ export function serializeWifi(input: WifiInput): SerializeResult {
       return fail(
         "PASSWORD_NOT_ALLOWED",
         "nopass networks must not include a password.",
+        "password",
       );
     }
   } else {
     if (typeof input.password !== "string" || input.password.length === 0) {
-      return fail("PASSWORD_REQUIRED", "WPA and WEP networks require a password.");
+      return fail(
+        "PASSWORD_REQUIRED",
+        "WPA and WEP networks require a password.",
+        "password",
+      );
     }
     const password = normalizeNfc(input.password);
     if (hasDisallowedControls(password)) {
       return fail(
         "CONTROL_CHARACTERS",
         "Password contains disallowed characters.",
+        "password",
       );
     }
     if (utf8ByteLength(password) > PAYLOAD_LIMITS.maxWifiPasswordBytes) {
-      return fail("TOO_LONG", "Password exceeds 63 UTF-8 bytes.");
+      return fail("TOO_LONG", "Password exceeds 63 UTF-8 bytes.", "password");
     }
     fields.push(`P:${escapeWifi(password)}`);
   }

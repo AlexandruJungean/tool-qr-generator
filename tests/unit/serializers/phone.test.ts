@@ -29,6 +29,15 @@ describe("serializePhone", () => {
     });
   });
 
+  it("does not emit phone-context on a global number", () => {
+    expect(
+      serializePhone({ number: "+14155550100", phoneContext: "example.com" }),
+    ).toEqual({
+      ok: true,
+      value: "tel:+14155550100",
+    });
+  });
+
   it("normalizes Unicode and rejects hostile input", () => {
     expect(serializePhone({ number: "+\u0031-212-555-0100" })).toEqual({
       ok: true,

@@ -41,6 +41,7 @@ describe("generator form", () => {
     expect(result.kind).toBe("invalid");
     if (result.kind === "invalid") {
       expect(result.code).toBe("PASSWORD_REQUIRED");
+      expect(result.field).toBe("wifiPassword");
     }
   });
 
@@ -50,6 +51,7 @@ describe("generator form", () => {
     expect(result.kind).toBe("invalid");
     if (result.kind === "invalid") {
       expect(result.code).toBe("PHONE_CONTEXT_REQUIRED");
+      expect(result.field).toBe("phoneContext");
     }
   });
 });

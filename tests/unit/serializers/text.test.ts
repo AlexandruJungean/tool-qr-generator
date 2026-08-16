@@ -22,6 +22,11 @@ describe("serializeText", () => {
     });
   });
 
+  it("rejects control and bidi characters", () => {
+    expect(serializeText({ text: "hello\u0007" }).ok).toBe(false);
+    expect(serializeText({ text: "hello\u202Eworld" }).ok).toBe(false);
+  });
+
   it("rejects empty and oversized text", () => {
     expect(serializeText({ text: "" }).ok).toBe(false);
     expect(

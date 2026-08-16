@@ -1,4 +1,5 @@
-import { deflate, inflate } from "pako";
+import { deflate, Inflate } from "pako";
+import { LOGO_LIMITS } from "./limits";
 
 export type RgbaImage = {
   width: number;
@@ -129,6 +130,33 @@ export function encodePng(image: RgbaImage): Uint8Array {
   return bytes;
 }
 
+export function inflateBounded(data: Uint8Array, maxBytes: number): Uint8Array {
+  const inflator = new Inflate();
+  let produced = 0;
+  const originalOnData = inflator.onData.bind(inflator);
+  inflator.onData = (chunk) => {
+    const length =
+      chunk instanceof Uint8Array
+        ? chunk.byteLength
+        : chunk instanceof ArrayBuffer
+          ? chunk.byteLength
+          : 0;
+    produced += length;
+    if (produced > maxBytes) {
+      throw new Error("PNG IDAT exceeds the expected decompressed size.");
+    }
+    originalOnData(chunk);
+  };
+  inflator.push(data, true);
+  if (inflator.err) {
+    throw new Error(inflator.msg || "PNG inflate failed.");
+  }
+  if (!(inflator.result instanceof Uint8Array)) {
+    throw new Error("PNG inflate failed.");
+  }
+  return inflator.result;
+}
+
 export function decodePng(bytes: Uint8Array): RgbaImage {
   if (bytes.length < 8 || ![...PNG_SIGNATURE].every((value, index) => bytes[index] === value)) {
     throw new Error("Not a PNG file.");
@@ -171,6 +199,15 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
   if (bitDepth !== 8 || interlace !== 0 || (colorType !== 2 && colorType !== 6)) {
     throw new Error("Unsupported PNG color type or interlacing.");
   }
+  if (
+    width <= 0 ||
+    height <= 0 ||
+    width > LOGO_LIMITS.maxWidth ||
+    height > LOGO_LIMITS.maxHeight ||
+    width * height > LOGO_LIMITS.maxPixels
+  ) {
+    throw new Error("PNG dimensions exceed decode limits.");
+  }
 
   const idatLength = idatChunks.reduce((sum, chunk) => sum + chunk.length, 0);
   const idat = new Uint8Array(idatLength);
@@ -179,10 +216,10 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
     idat.set(chunk, idatOffset);
     idatOffset += chunk.length;
   }
-  const inflated = inflate(idat);
   const channels = colorType === 6 ? 4 : 3;
   const stride = width * channels;
   const expected = (stride + 1) * height;
+  const inflated = inflateBounded(idat, expected);
   if (inflated.length < expected) {
     throw new Error("PNG IDAT is truncated.");
   }
