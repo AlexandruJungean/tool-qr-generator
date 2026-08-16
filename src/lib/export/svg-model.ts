@@ -1,3 +1,4 @@
+import type { CornerStyle, ModuleStyle } from "@/lib/qr/defaults";
 import { createQrGeometry, type QrGeometry } from "@/lib/qr/geometry";
 import { parseHexColor } from "@/lib/qr/warnings";
 
@@ -14,6 +15,8 @@ export type RestrictedSvgInput = {
   quietZoneModules: number;
   foreground: string;
   background: string;
+  moduleStyle?: ModuleStyle;
+  cornerStyle?: CornerStyle;
   logo?: RestrictedLogo;
 };
 
@@ -21,6 +24,8 @@ export type RestrictedSvgModel = {
   geometry: QrGeometry;
   foreground: string;
   background: string;
+  moduleStyle: ModuleStyle;
+  cornerStyle: CornerStyle;
   logo?: {
     dataUrl: string;
     x: number;
@@ -121,6 +126,8 @@ export function createRestrictedSvgModel(input: RestrictedSvgInput): SvgModelRes
       geometry: geometry.value,
       foreground,
       background,
+      moduleStyle: input.moduleStyle ?? "square",
+      cornerStyle: input.cornerStyle ?? "square",
       logo,
     },
   };

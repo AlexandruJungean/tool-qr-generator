@@ -13,14 +13,14 @@ export const metadata: Metadata = {
     template: "%s — QRMint",
   },
   description:
-    "A browser-local QR generator with standards-aware formatting. This foundation build serves the application shell; the full generator editor is not available yet.",
+    "Create a static QR code in the browser for URL, text, email, phone, SMS, Wi-Fi, and vCard 4.0. Formatting is standards-aware. Scan success is not guaranteed.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "QRMint — QR Generator",
     description:
-      "A browser-local QR generator with standards-aware formatting. The full generator editor is not available in this foundation build.",
+      "Create a static QR code in the browser with standards-aware formatting. Scan success is not guaranteed.",
     url: siteUrl,
     siteName: "QRMint",
     type: "website",

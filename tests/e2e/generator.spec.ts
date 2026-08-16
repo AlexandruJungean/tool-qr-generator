@@ -1,0 +1,45 @@
+import { expect, test, type Request } from "@playwright/test";
+
+test.describe("generator happy path", () => {
+  test("focuses the URL field and creates a live preview without a Generate click", async ({
+    page,
+  }) => {
+    const requests: Request[] = [];
+    page.on("request", (request) => {
+      requests.push(request);
+    });
+
+    await page.goto("/");
+    const url = page.locator("#payload-url");
+    await expect(url).toBeFocused();
+    await expect(page.locator("summary", { hasText: "Customize" })).toBeVisible();
+    await expect(
+      page.locator("details").filter({ has: page.locator("summary", { hasText: /^Customize$/ }) }),
+    ).not.toHaveAttribute("open");
+
+    await url.fill("https://example.com/phase-1");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible({
+      timeout: 5_000,
+    });
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Generate" })).toHaveCount(0);
+
+    await url.fill("example.com");
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
+    await expect(page.getByText(/explicit http/i)).toBeVisible();
+
+    const origin = new URL(page.url()).origin;
+    for (const request of requests) {
+      expect(new URL(request.url()).origin).toBe(origin);
+      expect(request.url()).not.toContain("phase-1");
+    }
+  });
+
+  test("keeps export reachable on a narrow viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("#payload-url")).toBeInViewport();
+    await page.locator("#payload-url").fill("https://example.com");
+    await expect(page.getByRole("button", { name: "Download PNG" })).toBeVisible();
+  });
+});

@@ -2,9 +2,9 @@
 
 ## Current status
 
-No package manifest, lockfile, application source, test configuration, or test
-suite exists. The script names below are a Phase 0 contract, not runnable
-commands in the current tree. CI is intentionally absent.
+Local quality scripts are runnable. Phase 0 serializer/privacy tests and Phase 1
+generator/unit/e2e tests are recorded in `docs/CURRENT-STATE.md`. CI is
+intentionally absent.
 
 ## Phase 0 script contract
 

@@ -75,4 +75,34 @@ test.describe("tool-route privacy boundary", () => {
       ).toBe(0);
     });
   }
+
+  test("typing a payload on / does not send it off-origin or into storage", async ({
+    page,
+  }) => {
+    const secret = "https://example.com/local-only-phase-1-secret";
+    const requests: Request[] = [];
+    page.on("request", (request) => {
+      requests.push(request);
+    });
+
+    await page.goto("/");
+    await page.locator("#payload-url").fill(secret);
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible({
+      timeout: 5_000,
+    });
+    await page.waitForLoadState("networkidle");
+
+    const origin = new URL(page.url()).origin;
+    for (const request of requests) {
+      const url = new URL(request.url());
+      expect(url.origin, request.url()).toBe(origin);
+      expect(isAllowedSameOriginRequest(request, origin)).toBe(true);
+      if (request.resourceType() !== "document") {
+        expect(request.url()).not.toContain("local-only-phase-1-secret");
+        expect(request.postData() ?? "").not.toContain("local-only-phase-1-secret");
+      }
+    }
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  });
 });

@@ -1,6 +1,6 @@
 # Roadmap
 
-## Now — Phase 0 trust-boundary gate
+## Done — Phase 0 trust-boundary gate
 
 - [x] Private GitHub repository `AlexandruJungean/tool-qr-generator`
 - [x] WSL folder `~/projects/tool-qr-generator`
@@ -28,20 +28,28 @@
 - [x] Phase 0 lint, typecheck, unit tests, and production build passed and
       recorded in `docs/CURRENT-STATE.md`
 
-Do not begin the full MVP until every Phase 0 item above passes.
+## Done — Phase 1 vertical MVP
 
-## Next — Phase 1 vertical MVP
-
-- [ ] Build the generator UI for URL, Text, Email, Phone, SMS, Wi-Fi, and
+- [x] Build the generator UI for URL, Text, Email, Phone, SMS, Wi-Fi, and
       vCard 4.0.
-- [ ] Update the preview immediately as content or style changes.
-- [ ] Configure colors, error correction, dot/corner style, and the enforced
+- [x] Update the preview immediately as content or style changes.
+- [x] Configure colors, error correction, dot/corner style, and the enforced
       quiet zone.
-- [ ] Add optional locally processed JPEG/PNG/WebP center logos.
-- [ ] Export PNG and restricted SVG without an account or watermark.
-- [ ] Keep all user data and generated output in browser memory.
-- [ ] Re-run privacy interception against the working generator, including
-      WebKit once host libraries are installed.
+- [x] Add optional locally processed JPEG/PNG/WebP center logos.
+- [x] Export PNG and restricted SVG without an account or watermark.
+- [x] Keep all user data and generated output in browser memory.
+- [x] Re-run privacy interception against the working generator on Chromium
+      and Firefox, including after typing a payload.
+
+## Next — Phase 2 hardening
+
+- [ ] Re-run privacy interception on WebKit once host libraries are installed.
+- [ ] Complete accessibility, responsive, hostile-input, and browser matrices.
+- [ ] Independent decoders recover every representative payload from PNG and
+      SVG exports.
+- [ ] Representative physical phones and print outputs pass documented checks.
+- [ ] Deploy a Netlify preview and verify headers/metadata only with explicit
+      approval.
 
 ## Release gates
 
@@ -68,7 +76,8 @@ none guarantees a scan.
 ## Interaction-efficiency gates
 
 - [x] Document URL-first live generation and progressive customization.
+- [x] Prove above-fold input, debounce/stale-job handling, mobile export,
+      first-focus URL, and customization disclosure.
 - [ ] Validate proposed default colors, error correction, logo behavior, and
-  1024×1024 export through decoder/physical gates.
-- [ ] Prove above-fold input, debounce/stale-job handling, mobile export,
-  keyboard flow, and customization disclosure.
+      1024×1024 export through decoder/physical gates.
+- [ ] Complete the full keyboard and accessibility matrix.

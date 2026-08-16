@@ -27,9 +27,8 @@ export default function PrivacyPage() {
           reporting, third-party scripts, remote fonts, or runtime API calls.
         </p>
         <p>
-          This foundation build does not yet expose the generator editor. The
-          same local-processing boundary applies to the public pages that are
-          available now.
+          The generator editor runs entirely in the browser. The same
+          local-processing boundary applies to every public page.
         </p>
         <p>
           A generated code is not guaranteed to scan in every camera, app,

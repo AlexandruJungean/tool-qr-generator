@@ -1,20 +1,32 @@
+import { Generator } from "@/features/generator/Generator";
+
 export default function Home() {
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-14">
-      <section className="rounded-lg bg-white/[0.03] p-6 sm:p-8">
+    <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8">
+      <header className="mb-6">
         <p className="text-sm font-semibold text-brand">Jungean Tools</p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-text sm:text-5xl">
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           QRMint
         </h1>
-        <p className="mt-4 max-w-2xl text-lg text-text-secondary">
+        <p className="mt-2 max-w-2xl text-text-secondary">
           Create a QR code with standards-aware formatting and verification
           guidance.
         </p>
-        <p className="mt-4 max-w-2xl text-sm text-text-muted">
-          This foundation build establishes the browser-local serializer,
-          logo, SVG, and privacy boundaries. The generator editor is not
-          available yet. Payload, logo, preview, and export data will stay in
-          browser memory and will not be uploaded.
+      </header>
+      <Generator />
+      <section className="mt-12 max-w-3xl space-y-4 text-sm text-text-secondary">
+        <h2 className="font-display text-2xl font-semibold text-text">
+          About this generator
+        </h2>
+        <p>
+          Payloads, logos, previews, and exports stay in browser memory. Tool
+          routes load same-origin assets only and do not upload your content.
+        </p>
+        <p>
+          Contrast and logo-coverage messages are heuristics. They do not prove
+          that a code will or will not scan. No QR generator can guarantee a
+          scan in every camera, app, screen, print process, or lighting
+          condition.
         </p>
       </section>
     </main>
