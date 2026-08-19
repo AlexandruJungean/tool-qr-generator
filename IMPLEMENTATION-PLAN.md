@@ -1,4 +1,4 @@
-# QRMint — implementation plan
+# QR Generator — implementation plan
 
 **Repository:** `tool-qr-generator`
 **Production domain:** `https://qr.alexjungean.com`

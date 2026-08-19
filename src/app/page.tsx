@@ -7,10 +7,14 @@ export default function Home() {
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8">
       <JsonLd />
       <header className="mb-6">
-        <p className="text-sm font-semibold text-product-accent">Jungean Tools</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          QRMint
-        </h1>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            QR Generator
+          </h1>
+          <p className="text-sm font-semibold text-product-accent">
+            by Alex Jungean
+          </p>
+        </div>
         <p className="mt-2 max-w-2xl text-text-secondary">
           Create a QR code with standards-aware formatting and verification
           guidance.

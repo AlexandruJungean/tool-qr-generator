@@ -7,7 +7,7 @@ const graph = {
   "@graph": [
     {
       "@type": "WebApplication",
-      name: "QRMint",
+      name: "QR Generator",
       url: siteUrl,
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Any",

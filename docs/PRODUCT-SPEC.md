@@ -2,8 +2,8 @@
 
 ## Product
 
-**Working name:** QRMint
-**Category:** QR Generator
+**Name:** QR Generator
+**Category:** Tool
 **Domain:** `https://qr.alexjungean.com`
 
 A customizable static QR generator with a fully local, account-free creation path.

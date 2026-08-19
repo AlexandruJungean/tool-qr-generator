@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms",
   description:
-    "Acceptable use and scan-compatibility limitations for QRMint.",
+    "Acceptable use and scan-compatibility limitations for QR Generator.",
   alternates: {
     canonical: "/terms",
   },
@@ -17,7 +17,7 @@ export default function TermsPage() {
       </h1>
       <div className="mt-6 space-y-4 text-text-secondary">
         <p>
-          Use QRMint only for content you are allowed to encode. Do not use it
+          Use QR Generator only for content you are allowed to encode. Do not use it
           to create codes that facilitate fraud, unauthorized access, or other
           unlawful activity.
         </p>

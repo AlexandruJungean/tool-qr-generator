@@ -6,7 +6,7 @@ test.describe("footer contract", () => {
   for (const route of routes) {
     test(`${route} shows the required attribution`, async ({ page }) => {
       await page.goto(route);
-      await expect(page).toHaveTitle(/QRMint/);
+      await expect(page).toHaveTitle(/QR Generator/);
       const footer = page.locator("footer");
       await expect(footer).toContainText("Developed by Alexandru Jungean");
       const link = footer.locator('a[href="https://alexjungean.com"]');

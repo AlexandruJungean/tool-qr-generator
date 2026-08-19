@@ -6,7 +6,7 @@ export default function NotFound() {
         Page not found
       </h1>
       <p className="mt-6 text-text-secondary">
-        That address is not a QRMint page. The generator is on the home page.
+        That address is not a QR Generator page. The generator is on the home page.
       </p>
       <p className="mt-4">
         <a className="text-brand underline" href="/">

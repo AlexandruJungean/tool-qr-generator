@@ -1,14 +1,20 @@
 /* Document navigation only: Next <Link> prefetches over connect-src, which is 'none'. */
 /* eslint-disable @next/next/no-html-link-for-pages -- keep tool routes fetch-free */
+/* eslint-disable @next/next/no-img-element -- next/image optimization would fetch */
 export function SiteHeader() {
   return (
     <header className="border-b border-white/5 bg-background-deep">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
-        <a
-          href="/"
-          className="font-display text-lg font-semibold tracking-tight text-text"
-        >
-          QRMint
+        <a href="/" className="flex items-center" title="QR Generator">
+          <img
+            src="/logo.webp"
+            srcSet="/logo-500.webp 500w, /logo.webp 3210w"
+            sizes="160px"
+            width={3210}
+            height={600}
+            alt="QR Generator"
+            className="h-8 w-auto max-w-40 sm:h-9"
+          />
         </a>
         <nav aria-label="Primary" className="flex gap-4 text-sm text-text-secondary">
           <a className="transition-colors hover:text-text" href="/privacy">

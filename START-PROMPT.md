@@ -5,7 +5,7 @@ Copy everything below the separator into a new Cursor conversation opened from
 
 ---
 
-You are implementing **QRMint (QR Generator)** in the private repository
+You are implementing **QR Generator** in the private repository
 `tool-qr-generator`, located at `~/projects/tool-qr-generator` in Ubuntu/WSL.
 
 Goal: complete **Phase 0 only**. Establish and test the serializer and security

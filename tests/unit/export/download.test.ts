@@ -30,10 +30,10 @@ describe("downloadBlob", () => {
       body: { append },
     });
 
-    downloadBlob(new Blob(["qr"]), "qrmint.png");
+    downloadBlob(new Blob(["qr"]), "qr-generator.png");
 
     expect(create).toHaveBeenCalledOnce();
-    expect(anchor.download).toBe("qrmint.png");
+    expect(anchor.download).toBe("qr-generator.png");
     expect(anchor.rel).toBe("noopener");
     expect(append).toHaveBeenCalledWith(anchor);
     expect(click).toHaveBeenCalledOnce();

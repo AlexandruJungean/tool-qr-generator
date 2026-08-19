@@ -1,4 +1,4 @@
-# QRMint — QR Generator
+# QR Generator
 
 A customizable static QR generator with a fully local, account-free creation path.
 

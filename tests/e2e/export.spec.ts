@@ -17,7 +17,7 @@ test.describe("exports and logo", () => {
     const pngDownload = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download PNG" }).click();
     const pngFile = await pngDownload;
-    expect(pngFile.suggestedFilename()).toBe("qrmint.png");
+    expect(pngFile.suggestedFilename()).toBe("qr-generator.png");
     const pngBytes = await downloadBytes(pngFile);
     expect(readPngSize(pngBytes)).toEqual({ width: 512, height: 512 });
     const pngImage = decodePng(pngBytes);
@@ -31,7 +31,7 @@ test.describe("exports and logo", () => {
     const svgDownload = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download SVG" }).click();
     const svgFile = await svgDownload;
-    expect(svgFile.suggestedFilename()).toBe("qrmint.svg");
+    expect(svgFile.suggestedFilename()).toBe("qr-generator.svg");
     const svgText = new TextDecoder().decode(await downloadBytes(svgFile));
     const recovered = parseModulesFromRestrictedSvg(svgText);
     const raster = rasterizeModules(
@@ -42,7 +42,7 @@ test.describe("exports and logo", () => {
     expect(svgDecoded?.data).toBe("https://example.com/export-ui");
     expect(pngDecoded?.data).toBe("https://example.com/export-ui");
     await expect(
-      page.getByRole("status").filter({ hasText: "Downloaded qrmint.svg." }),
+      page.getByRole("status").filter({ hasText: "Downloaded qr-generator.svg." }),
     ).toBeVisible();
   });
 
@@ -67,7 +67,7 @@ test.describe("exports and logo", () => {
     );
     expect(pngDecoded?.data).toBe("https://example.com/rounded-ui");
     await expect(
-      page.getByRole("status").filter({ hasText: "Downloaded qrmint.png." }),
+      page.getByRole("status").filter({ hasText: "Downloaded qr-generator.png." }),
     ).toBeVisible();
   });
 

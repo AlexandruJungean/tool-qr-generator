@@ -1,4 +1,4 @@
-# QRMint
+# QR Generator
 
 > A browser-local static QR generator with standards-aware formatting. Scan success is not guaranteed.
 

@@ -329,9 +329,9 @@ export function useGenerator() {
       setExportError("The PNG could not be created in this browser.");
       return;
     }
-    downloadBlob(blob, "qrmint.png");
+    downloadBlob(blob, "qr-generator.png");
     setExportedKey(currentExportKey);
-    setExportNotice("Downloaded qrmint.png.");
+    setExportNotice("Downloaded qr-generator.png.");
   }
 
   function downloadSvg(): void {
@@ -362,10 +362,10 @@ export function useGenerator() {
     }
     downloadBlob(
       new Blob([svg.value], { type: "image/svg+xml;charset=utf-8" }),
-      "qrmint.svg",
+      "qr-generator.svg",
     );
     setExportedKey(currentExportKey);
-    setExportNotice("Downloaded qrmint.svg.");
+    setExportNotice("Downloaded qr-generator.svg.");
   }
 
   return {

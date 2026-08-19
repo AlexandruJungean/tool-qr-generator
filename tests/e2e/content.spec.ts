@@ -18,7 +18,7 @@ test.describe("supporting content", () => {
     const response = await page.goto("/llms.txt");
     expect(response?.ok()).toBeTruthy();
     const body = (await response?.text()) ?? "";
-    expect(body).toContain("QRMint");
+    expect(body).toContain("QR Generator");
     expect(body).toContain("Scan success is not guaranteed");
     expect(body).not.toMatch(/googletagmanager|plausible|sentry\.io/i);
   });

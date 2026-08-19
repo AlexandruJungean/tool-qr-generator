@@ -90,7 +90,7 @@ function galleryHtml(
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>QRMint physical-check fixtures</title>
+  <title>QR Generator physical-check fixtures</title>
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; font-family: sans-serif; background: #222; color: #f1f4f4; }
@@ -111,7 +111,7 @@ function galleryHtml(
 </head>
 <body>
   <main class="screen-only">
-    <h1>QRMint physical-check fixtures</h1>
+    <h1>QR Generator physical-check fixtures</h1>
     <p>Open a PNG full-screen and scan it with a phone. Print this page to get the URL code at 40 mm and 80 mm. Local helper files only — not a scan guarantee.</p>
     ${cards}
   </main>

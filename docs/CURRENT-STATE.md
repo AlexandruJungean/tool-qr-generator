@@ -91,7 +91,7 @@ build.
 - Static 1200×630 `public/og.png`: a QR of `https://qr.alexjungean.com/` on
   `#222222`. jsQR recovers that site URL. No user payload.
 - E2E for all seven payload types, collapsed Wi-Fi/vCard optionals, PNG/SVG
-  download recovery (`qrmint.png` / `qrmint.svg`), and logo → EC `H` notice.
+  download recovery (`qr-generator.png` / `qr-generator.svg`), and logo → EC `H` notice.
 - PNG decoder concatenates IDAT chunks without `push(...bytes)`, so large
   browser-exported PNGs can be decoded.
 - `docs/PHYSICAL-CHECKS.md` runbook. Checks are not executed.
@@ -145,7 +145,7 @@ Adding the custom domain created a managed `NETLIFY` record
 required while those nameservers remain authoritative.
 
 Production `https://qr.alexjungean.com/` returned HTTP 200 with the tested
-CSP/frame/referrer headers and title `QRMint — QR Generator`.
+CSP/frame/referrer headers and title `QR Generator - Tool - by Alexandru Jungean`.
 
 ## Still blocked
 

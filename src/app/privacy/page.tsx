@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "QRMint processes QR payloads and logos in the browser. Tool routes load same-origin assets only and do not upload user data.",
+    "QR Generator processes QR payloads and logos in the browser. Tool routes load same-origin assets only and do not upload user data.",
   alternates: {
     canonical: "/privacy",
   },
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       </h1>
       <div className="mt-6 space-y-4 text-text-secondary">
         <p>
-          QRMint is designed so QR payloads, optional logos, previews, and
+          QR Generator is designed so QR payloads, optional logos, previews, and
           exports stay in browser memory. The generator does not upload those
           materials to a server.
         </p>
