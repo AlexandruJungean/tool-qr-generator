@@ -11,7 +11,7 @@ export default function Home() {
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             QR Generator
           </h1>
-          <p className="text-sm font-semibold text-product-accent">
+          <p className="text-sm font-semibold text-brand">
             by Alex Jungean
           </p>
         </div>

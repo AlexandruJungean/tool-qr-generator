@@ -5,7 +5,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-white/5 bg-background-deep">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
-        <a href="/" className="flex items-center" title="QR Generator">
+        <a href="/" className="flex shrink-0 items-center" title="QR Generator">
           <img
             src="/logo.webp"
             srcSet="/logo-500.webp 500w, /logo.webp 3210w"
@@ -13,7 +13,7 @@ export function SiteHeader() {
             width={3210}
             height={600}
             alt="QR Generator"
-            className="h-8 w-auto max-w-40 sm:h-9"
+            className="block h-auto w-40 max-w-full object-contain"
           />
         </a>
         <nav aria-label="Primary" className="flex gap-4 text-sm text-text-secondary">
