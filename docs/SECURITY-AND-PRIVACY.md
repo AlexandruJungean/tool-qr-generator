@@ -24,44 +24,29 @@ Protect against:
 - executable or externally referencing SVG output;
 - misleading privacy/security claims.
 
-The application cannot protect a user from a compromised device, malicious browser
-extension, recipient screenshots, or a link voluntarily forwarded to another person.
+The application cannot protect a user from a compromised device, a malicious
+browser extension, recipient screenshots, or a link voluntarily forwarded to
+another person.
 
 ## Serializer controls
 
-Normalize every user-provided Unicode string to NFC before validation,
-canonicalization, and escaping.
-
-- **URL** requires an explicit scheme, permits only `https:` and `http:`, and
-  emits the canonical serialization from the browser's WHATWG `URL` parser.
-- **Text** emits normalized UTF-8 text.
-- **Email** emits RFC 6068 `mailto:`.
-- **Phone** emits RFC 3966 `tel:`.
-- **SMS** emits RFC 5724 `sms:`.
-- **Wi-Fi** uses the documented de-facto ZXing `WIFI:` dialect, not an RFC.
-  Escape literal `\`, `;`, `,`, `"`, and `:` as `\\`, `\;`, `\,`, `\"`, and
-  `\:`; use deterministic `T`, `S`, `P`, `H` field order and terminal `;;`.
-- **vCard 4.0** emits RFC 6350 UTF-8 with CRLF lines, grammar-aware escaping,
-  and folding at no more than 75 octets without splitting a UTF-8 sequence.
-
-Serializers receive structured fields and return strings; they never accept
-prebuilt markup or execute a URI.
+Serializers follow [PRODUCT-SPEC.md](PRODUCT-SPEC.md). They receive structured
+fields and return strings. They never accept prebuilt markup or execute a URI.
 
 ## Logo input controls
 
 - Accept only JPEG, PNG, and WebP.
 - Verify magic bytes and parsed structure independently of the filename,
   extension, and declared media type.
-- Enforce a documented byte limit before decode and documented width, height,
-  and total-pixel limits before rendering.
+- Enforce the centralized limits in `src/lib/images/limits.ts` before decode
+  and render: 2 MiB, 2048×2048, and 2048² total pixels.
 - Decode in the browser and re-encode to a controlled raster output. Strip
   source metadata and never embed untrusted original bytes.
 - Reject AVIF, SVG, malformed, truncated, signature/type-mismatched,
   multi-format/polyglot, and oversized input.
 - Release image buffers and revoke temporary object URLs when no longer needed.
 
-The numeric limits must be centralized and documented when implementation
-begins. They are not claims until tests prove enforcement.
+These limits are security bounds, not marketing claims.
 
 ## Export controls
 
@@ -77,9 +62,8 @@ begins. They are not claims until tests prove enforcement.
 ## Scan-compatibility claims
 
 - Enforce at least four modules of quiet zone.
-- Contrast and logo-coverage warnings use deterministic tested calculations.
-- Warnings are explicitly labeled as heuristics, not success/failure
-  guarantees.
+- Contrast and logo-coverage warnings use deterministic tested calculations
+  and are labeled as heuristics, not success/failure guarantees.
 - Independent decode tests and representative physical device/print checks are
   release gates. Passing them does not guarantee all future scans.
 
@@ -90,12 +74,5 @@ variables, secrets, database, auth, object storage, Supabase, Cloudflare R2,
 dynamic destinations, or server-generation service. Do not provision or add
 configuration placeholders for them.
 
-AVIF/SVG logo input and every remote processing path are outside the MVP.
-
-## Release gate
-
-Do not publish a privacy, security, compatibility, or format-support claim until
-tests provide evidence for it. Required evidence includes serializer goldens,
-hostile image/SVG tests, network interception, independent decode tests, and
-representative physical device/print checks. None is a universal scan
-guarantee.
+Do not publish a privacy, security, compatibility, or format-support claim
+until tests provide evidence for it.

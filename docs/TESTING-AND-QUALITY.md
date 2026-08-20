@@ -1,66 +1,34 @@
 # Testing and quality
 
-## Current status
+Local scripts: `npm run lint`, `npm run typecheck`, `npm test`,
+`npm run test:e2e`, `npm run build`. CI is intentionally absent. Recorded
+results and artifact hashes are in [STATUS.md](STATUS.md). The physical-check
+procedure is in [PHYSICAL-CHECKS.md](PHYSICAL-CHECKS.md) and has not been run.
 
-Local quality scripts are runnable. Phase 0–2 unit, independent-decode, axe,
-keyboard, responsive, failure-path, payload-type, export-download, and
-Chromium/Firefox privacy tests are recorded in `docs/CURRENT-STATE.md`, along
-with local lockfile and `.next` hashes. CI is intentionally absent. The
-physical-check procedure is in `docs/PHYSICAL-CHECKS.md` and has not been run.
+Serializer rules under test are in [PRODUCT-SPEC.md](PRODUCT-SPEC.md).
 
-## Phase 0 script contract
+## Serializer matrix
 
-```json
-{
-  "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
-    "build": "next build"
-  }
-}
-```
+Golden and negative tests cover every serializer after NFC normalization,
+including composed/decomposed Unicode pairs, non-ASCII multi-byte boundary
+cases, empty values, size limits, delimiters, percent signs, CR/LF, and
+bidi/control characters where relevant.
 
-Install current stable tools through npm; the snippet defines command names, not versions.
-
-## Canonical serializer matrix
-
-Every user-provided string is normalized to NFC before
-serializer-specific validation, canonicalization, and escaping. Golden and
-negative tests cover:
-
-- **URL** — an explicit scheme is required; only `https:` and `http:` pass;
-  canonical WHATWG `URL` serialization is exact; unsupported, obfuscated,
-  malformed, and control-character cases fail.
-- **Text** — normalized UTF-8 content is preserved exactly.
-- **Email** — RFC 6068 `mailto:` recipient, subject, and body encoding.
-- **Phone** — RFC 3966 `tel:` global form and local form with required
-  `phone-context`.
-- **SMS** — RFC 5724 `sms:` recipient syntax and optional percent-encoded UTF-8
-  body.
-- **Wi-Fi** — the de-facto ZXing `WIFI:` dialect, explicitly not an RFC.
-  Fixtures separately exercise literal `\`, `;`, `,`, `"`, and `:` escaping as
-  `\\`, `\;`, `\,`, `\"`, and `\:`, deterministic `T`, `S`, `P`, `H` order,
-  optional fields, and terminal `;;`.
-- **vCard 4.0** — RFC 6350 `BEGIN`/`VERSION:4.0`/`END` framing, UTF-8, CRLF
-  including the final line ending, property-aware backslash/comma/newline/
-  semicolon escaping, and folding at no more than 75 octets with one-space
-  continuation and no split UTF-8 sequence.
-
-Use composed/decomposed Unicode pairs, non-ASCII multi-byte boundary cases,
-empty values, size limits, delimiters, percent signs, CR/LF, and bidi/control
-characters where relevant.
+- **URL** — unsupported, obfuscated, malformed, and control-character cases
+  fail; canonical WHATWG serialization is exact.
+- **Wi-Fi** — fixtures separately exercise each of the five required escapes,
+  optional fields, field order, and terminal `;;`.
+- **vCard 4.0** — `BEGIN` / `VERSION:4.0` / `END` framing, CRLF including the
+  final line ending, property-aware escaping, and octet-safe folding.
 
 ## Logo and export security matrix
 
 - Accept valid JPEG, PNG, and WebP signatures only.
 - Reject extension/media-type spoofing, malformed/truncated files,
   multi-format/polyglot cases, AVIF, SVG, and every unsupported format.
-- Enforce byte bounds before decode and width, height, and total-pixel bounds
-  before rendering.
-- Prove accepted files are locally decoded and re-encoded and source metadata
-  and untrusted original bytes are not copied into output.
+- Enforce the limits in `src/lib/images/limits.ts`.
+- Prove accepted files are locally decoded and re-encoded and that source
+  metadata and untrusted original bytes are not copied into output.
 - Prove preview, PNG, and SVG encode the same normalized payload and selected
   style.
 - Parse generated SVG independently and allow only generated QR geometry plus
@@ -74,12 +42,11 @@ characters where relevant.
 - A quiet zone below four modules is impossible in models, controls, previews,
   and exports.
 - Contrast and logo-coverage warning thresholds are deterministic, boundary
-  tested, and versioned with their fixtures.
-- Warning copy identifies the result as a heuristic and never claims certain
-  success or failure.
+  tested, and versioned with their fixtures. Copy never claims certain success
+  or failure.
 - An independent decoder—not the encoder under test—recovers representative
-  URL, Text, Email, Phone, SMS, Wi-Fi, and vCard 4.0 payloads from PNG and SVG.
-- Representative physical phones and print outputs pass a documented manual
+  payloads for every type from PNG and SVG.
+- Representative physical phones and print outputs pass the documented manual
   matrix before release.
 
 Independent decode and physical checks are release gates, not universal scan
@@ -92,10 +59,9 @@ guarantees.
 - Browser interception fails every analytics, telemetry, error-reporting,
   third-party-script, API, upload, storage, beacon, WebSocket, EventSource, or
   other runtime request.
-- Assert that payloads, logo bytes, derived fingerprints/metadata, previews,
-  and exports never appear in URLs, headers, bodies, beacons, console output,
-  or logs.
-- Assert reset/navigation releases in-memory data as designed and no cookie,
+- Payloads, logo bytes, derived fingerprints/metadata, previews, and exports
+  never appear in URLs, headers, bodies, beacons, console output, or logs.
+- Reset/navigation releases in-memory data as designed. No cookie,
   local/session storage, or IndexedDB persistence is introduced.
 
 ## Test layers
@@ -117,18 +83,15 @@ guarantees.
 - No unexpected console errors, hydration errors, or failed network calls.
 - Build once, run automated checks against that exact immutable artifact, and
   retain its identity through preview and production promotion.
-- Do not automate production until a verified Netlify mechanism promotes the
-  exact tested artifact without rebuilding.
 - Security headers and indexing directives match route sensitivity.
 - Footer link contract passes.
-- Independent decoder and representative physical phone/print gates pass.
 
-## First-page efficiency acceptance suite
+## First-page efficiency suite
 
 - URL input is the first useful focus and remains visible above the fold on
   360×800 and 1366×768 viewports.
-- Pasting a valid explicit HTTP(S) URL creates one debounced preview without
-  a Generate click or network request.
+- Pasting a valid explicit HTTP(S) URL creates one debounced preview without a
+  Generate click or network request.
 - Invalid input never exports the last valid payload as if it were current.
 - Customize is closed initially, keyboard operable, and preserves preview.
 - Proposed default design/EC/export settings pass independent decoder tests;

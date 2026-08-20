@@ -2,39 +2,23 @@
 
 ## Current status
 
-A Netlify site exists (`qrmint-134`) and the first deploy is published at
-`https://qr.alexjungean.com`. `netlify.toml` remains comment-only; the official
-Next.js Runtime applied automatically. Promotion without rebuild was rehearsed
-with `restoreSiteDeploy` on deploy `6a81c9d178a7e7479d7dba78`. CI and Git-linked
-auto-publish remain absent. Physical checks and WebKit are still open.
+Production is `https://qr.alexjungean.com` on the Netlify site `qrmint-134`.
+`netlify.toml` remains comment-only; the official Next.js Runtime applied
+automatically. Promotion without rebuild was rehearsed with
+`restoreSiteDeploy`. CI, `.github`, and Git-linked auto-publish remain absent.
+Site identity and deploy hashes are in [STATUS.md](STATUS.md).
 
-## Environments
+Local development uses `npm run dev`. The MVP has no runtime environment
+variables, credentials, analytics, telemetry, database, auth, object storage,
+Supabase, Cloudflare R2, dynamic destinations, or server generation. Do not
+provision remote services or add dormant credentials.
 
-- Local development uses `npm run dev` (Next.js default port).
-- Production is published at `https://qr.alexjungean.com` from the Netlify site
-  `qrmint-134`. Git-linked Deploy Previews remain off.
+## Artifact rule
 
-## Activation gates
-
-Do not activate `netlify.toml`, link a site, or create deployment automation
-until all of these are true:
-
-- Next.js source, `package.json`, and a committed lockfile exist;
-- locked install, lint, typecheck, tests, and production build pass locally;
-- URL, Text, Email, Phone, SMS, Wi-Fi, and vCard 4.0 serializers meet the
-  documented standards and NFC rules;
-- JPEG/PNG/WebP signature/bounds/decode/re-encode and restricted SVG-output
-  tests pass;
-- the minimum four-module quiet zone, deterministic warning heuristics,
-  independent decode tests, and strict tool-route network tests pass; and
-- current official Netlify Next.js adapter and artifact-layout guidance has
-  been reviewed and recorded.
-
-## Netlify build and artifact rule
-
-Use a locked install and a documented Node version selected from the actual
-scaffold's supported versions. Do not assume `.next` is a directly publishable
-Netlify artifact; verify the current adapter output and deployment method.
+Do not assume `.next` is a directly publishable Netlify folder. The OpenNext
+adapter provisions the server handler. Use a locked install and the Node
+version recorded in `package.json` (`engines.node` is `>=24`; the site env is
+`NODE_VERSION=24`).
 
 Each release must:
 
@@ -44,45 +28,62 @@ Each release must:
    immutable artifact;
 3. record the commit, lockfile digest, artifact digest, and Netlify deploy
    identity without recording credential values;
-4. create/verify a non-production deploy from that exact artifact without
+4. create or verify a non-production deploy from that exact artifact without
    rebuilding; and
 5. promote the same tested deploy identity to production without rebuilding.
 
-Do not use a release command that rebuilds while publishing. In particular, a
-production command combining build and deploy is prohibited because the tested
-artifact could differ from the published artifact.
+Do not use a release command that rebuilds while publishing. In particular,
+`netlify deploy --prod` is prohibited because it rebuilds. Official no-rebuild
+publish is Netlify Publish Deploy / `restoreSiteDeploy`.
 
-Production automation remains blocked until current Netlify documentation and a
-non-production rehearsal prove an exact-artifact promotion mechanism. Do not
-invent a CLI flag, API call, publish directory, or promotion procedure.
-
-## MVP runtime configuration
-
-The browser-local MVP has no runtime environment variables, credentials,
-analytics, telemetry, database, auth, object storage, Supabase, Cloudflare R2,
-dynamic destinations, or server generation. Tool routes use
-same-origin bundled assets only and make no runtime network request.
-
-Do not provision remote services or add dormant credentials/placeholders.
+Do not activate `netlify.toml` (headers, plugins, redirects) until the built
+application and a deployed preview prove the exact policy. Keep every line
+commented until then.
 
 ## DNS
 
 `alexjungean.com` is already on Netlify DNS (NS1). The `qr` hostname is a
 managed `NETLIFY` record pointing at `qrmint-134.netlify.app`. Do not add a
-parallel Cloudflare CNAME unless nameservers leave Netlify. Do not guess a
-different target. TLS uses the existing `*.alexjungean.com` certificate.
+parallel Cloudflare CNAME unless nameservers leave Netlify. TLS uses the
+existing `*.alexjungean.com` certificate.
 
-## Release and rollback evidence
-
-Before production, independent decoders must recover representative URL, Text,
-Email, Phone, SMS, Wi-Fi, and vCard 4.0 payloads from the exact artifact's PNG
-and SVG exports. Representative physical phone and print checks must also pass.
-Neither result guarantees every future scan.
+## Rollback
 
 Rollback republishes the last known-good immutable Netlify deploy identity
-without rebuilding, followed by production smoke, independent decode, and
-representative physical checks. The rollback method must be rehearsed before
-the first automated release.
+without rebuilding, then repeats production smoke, independent decode, and
+representative physical checks.
+
+## CI — intentionally absent
+
+Do not create `.github`, workflow files, Dependabot, branch checks, deploy
+hooks, or release automation yet. This is not authorization to enable CI, link
+the GitHub repo to Netlify, or auto-publish from `main`.
+
+Automation must preserve the product invariants in
+[PRODUCT-SPEC.md](PRODUCT-SPEC.md) and
+[SECURITY-AND-PRIVACY.md](SECURITY-AND-PRIVACY.md).
+
+Future non-deploying CI may be added only after WebKit coverage, recorded
+physical checks, and a redacted secret scan exist. Start with minimal read
+permissions, locked installs, and cancellation of superseded runs. The pipeline
+should run lint, typecheck, unit/security/decode tests, production build,
+Chromium e2e on pull requests (Firefox/WebKit at the protected-branch gate),
+accessibility, privacy interception, dependency review, CodeQL, and secret
+scanning.
+
+Pin GitHub Actions to reviewed commit SHAs at activation. Do not copy action
+major-version guidance from this document.
+
+Before making a check required, prove on a test pull request that it fails for
+lint/type errors, serializer regressions, hostile images, prohibited SVG,
+decode mismatch, quiet-zone violations, guarantee-like warning copy, network
+egress, and lockfile drift. Remove intentional failures before merging.
+
+After non-deploying CI is stable, a separate approved change may enable
+Deploy Previews. Production auto-publish from `main` stays disabled until
+exact-artifact promotion and rollback have both been verified manually.
+
+Fork pull requests must receive no production credential.
 
 ## SSH repository
 

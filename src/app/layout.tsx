@@ -19,10 +19,6 @@ export const metadata: Metadata = {
   applicationName: "QR Generator",
   authors: [{ name: "Alexandru Jungean", url: "https://alexjungean.com" }],
   creator: "Alexandru Jungean",
-  icons: {
-    icon: [{ url: "/favicon.png", sizes: "32x32", type: "image/png" }],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "256x256" }],
-  },
   alternates: {
     canonical: "/",
   },

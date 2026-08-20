@@ -17,7 +17,7 @@ coverage/
 playwright-report/
 test-results/
 
-# local machine artifact identity (hashes are copied into CURRENT-STATE)
+# local machine artifact identity (hashes are copied into docs/STATUS.md)
 docs/ARTIFACT-LOCAL.json
 artifacts/
 

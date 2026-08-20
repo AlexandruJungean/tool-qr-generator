@@ -2,7 +2,7 @@
 #
 # Do not add an active build, publish directory, functions block, headers block,
 # plugin, redirect, or environment setting until all activation gates in
-# docs/DEPLOYMENT.md and docs/CI-CD-IMPLEMENTATION-GUIDE.md pass.
+# docs/DEPLOYMENT.md pass.
 #
 # Activation requires application source, package manifest, committed lockfile,
 # a successful locked production build, passing serializer/security/privacy/
