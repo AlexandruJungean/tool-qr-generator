@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { E2E_SHELL_ROUTES } from "@/lib/legal";
 
-const routes = ["/", "/privacy", "/terms"] as const;
+const routes = E2E_SHELL_ROUTES;
 
 test.describe("footer contract", () => {
   for (const route of routes) {

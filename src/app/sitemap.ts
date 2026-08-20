@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
-
-const pages = ["/", "/privacy", "/terms"] as const;
+import { PUBLIC_DOCUMENT_ROUTES } from "@/lib/legal";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return pages.map((path) => ({
+  return PUBLIC_DOCUMENT_ROUTES.map((path) => ({
     url: `https://qr.alexjungean.com${path === "/" ? "/" : path}`,
     changeFrequency: "monthly",
-    priority: path === "/" ? 1 : 0.4,
+    priority: path === "/" ? 1 : path.startsWith("/ro/") ? 0.3 : 0.4,
   }));
 }

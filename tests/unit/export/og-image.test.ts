@@ -8,7 +8,9 @@ import { decodePng } from "@/lib/images/png";
 describe("Open Graph image", () => {
   it("is a 1200×630 PNG of the site URL and contains no user payload", () => {
     const png = createOgImagePng();
-    writeFileSync(resolve("public/og.png"), png);
+    if (process.env.OG_WRITE === "1") {
+      writeFileSync(resolve("public/og.png"), png);
+    }
     expect(png[0]).toBe(0x89);
     expect(png[1]).toBe(0x50);
     const image = decodePng(png);

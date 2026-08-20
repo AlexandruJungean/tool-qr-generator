@@ -21,5 +21,11 @@ Site: https://qr.alexjungean.com
 ## Public pages
 
 - / — generator
-- /privacy — local processing disclosure
-- /terms — acceptable use and scan-compatibility limitations
+- /privacy — privacy policy
+- /terms — terms of use
+- /cookies — cookie and storage disclosure
+- /legal — provider identification
+- /acceptable-use — acceptable use policy
+- /licenses — copyright and third-party notices
+- /accessibility — accessibility statement
+- /ro/* — Romanian versions of the legal documents

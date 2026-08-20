@@ -45,9 +45,10 @@ npm run test:e2e            # playwright test, 56 passed (Chromium + Firefox)
 npm run artifact:record     # wrote docs/ARTIFACT-LOCAL.json (gitignored)
 ```
 
-Production build routes (all static): `/`, `/privacy`, `/terms`, `/robots.txt`,
-`/sitemap.xml`, `/_not-found`. `public/llms.txt` and `public/og.png` are
-same-origin static files.
+Production build routes (all static): `/`, `/privacy`, `/terms`, `/cookies`,
+`/legal`, `/acceptable-use`, `/licenses`, `/accessibility`, matching `/ro/…`
+legal routes, `/robots.txt`, `/sitemap.xml`, `/_not-found`. `public/llms.txt`
+and `public/og.png` are same-origin static files.
 
 ## Local artifact identity
 
@@ -67,9 +68,9 @@ build.
 
 ## Privacy / security evidence
 
-Chromium and Firefox interception on `/`, `/privacy`, and `/terms` allows only
-same-origin bundled assets. Typed payloads do not appear in request URLs or
-bodies. `llms.txt` is same-origin text.
+Chromium and Firefox interception on `/` and the public legal routes allows
+only same-origin bundled assets. Typed payloads do not appear in request URLs
+or bodies. `llms.txt` is same-origin text.
 
 ## Known limitations
 

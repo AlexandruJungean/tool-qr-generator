@@ -1,6 +1,7 @@
 import { expect, test, type Request } from "@playwright/test";
+import { E2E_SHELL_ROUTES } from "@/lib/legal";
 
-const routes = ["/", "/privacy", "/terms"] as const;
+const routes = E2E_SHELL_ROUTES;
 
 function isSameOrigin(url: URL, origin: string): boolean {
   return url.origin === origin;

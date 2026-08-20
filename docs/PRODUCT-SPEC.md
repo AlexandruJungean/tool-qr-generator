@@ -82,8 +82,14 @@ construct payload strings directly.
 ## Routes
 
 - `/` — complete static QR generator
-- `/privacy` — local payload/logo processing disclosure
-- `/terms` — acceptable use and qualified scan-compatibility limitations
+- `/privacy` — privacy policy (GDPR; local payloads vs hosting logs)
+- `/terms` — terms of use, including scan-compatibility limitations
+- `/cookies` — cookie and storage disclosure
+- `/legal` — provider identification (Law no. 365/2002)
+- `/acceptable-use` — prohibited encodings and enforcement
+- `/licenses` — copyright, fonts, and runtime notices
+- `/accessibility` — accessibility statement and known gaps
+- `/ro/…` — Romanian versions of the legal documents above
 
 ## Out of scope
 

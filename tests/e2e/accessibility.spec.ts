@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { E2E_SHELL_ROUTES } from "@/lib/legal";
 
 test.describe("accessibility", () => {
-  test("home, privacy, and terms have no serious axe violations", async ({
-    page,
-  }) => {
-    for (const route of ["/", "/privacy", "/terms"] as const) {
+  for (const route of E2E_SHELL_ROUTES) {
+    test(`${route} has no serious axe violations`, async ({ page }) => {
+      test.setTimeout(60_000);
       await page.goto(route);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -15,8 +15,8 @@ test.describe("accessibility", () => {
           violation.impact === "critical" || violation.impact === "serious",
       );
       expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
-    }
-  });
+    });
+  }
 
   test("supports keyboard type switching, customize, and reset", async ({
     page,

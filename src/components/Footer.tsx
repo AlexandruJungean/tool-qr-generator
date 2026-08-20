@@ -1,3 +1,5 @@
+import { FOOTER_LEGAL_LINKS } from "@/lib/legal";
+
 export function Footer() {
   return (
     <footer className="border-t border-white/5 bg-background-deep">
@@ -13,13 +15,19 @@ export function Footer() {
             Alexandru Jungean
           </a>
         </p>
-        <nav aria-label="Legal" className="flex gap-4 text-xs text-text-muted">
-          <a className="transition-colors hover:text-text" href="/privacy">
-            Privacy
-          </a>
-          <a className="transition-colors hover:text-text" href="/terms">
-            Terms
-          </a>
+        <nav
+          aria-label="Legal"
+          className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-muted"
+        >
+          {FOOTER_LEGAL_LINKS.map((item) => (
+            <a
+              key={item.href}
+              className="transition-colors hover:text-text"
+              href={item.href}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
       </div>
     </footer>

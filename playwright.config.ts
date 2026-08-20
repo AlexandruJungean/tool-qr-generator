@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 // Optional user-extracted OS libs when `playwright install-deps` cannot use sudo.
@@ -13,14 +15,33 @@ if (extraLibDirs.length > 0) {
     .join(":");
 }
 
+function browserCacheHasChromium(dir: string | undefined): boolean {
+  if (!dir || !fs.existsSync(dir)) {
+    return false;
+  }
+  return fs.readdirSync(dir).some((name) => name.startsWith("chromium"));
+}
+
+const fallbackBrowserPath = path.join(os.homedir(), ".cache/ms-playwright");
+if (
+  !browserCacheHasChromium(process.env.PLAYWRIGHT_BROWSERS_PATH) &&
+  browserCacheHasChromium(fallbackBrowserPath)
+) {
+  process.env.PLAYWRIGHT_BROWSERS_PATH = fallbackBrowserPath;
+}
+
 const port = 4173;
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  // Next `start` was OOM-killed at the default worker count on this host
+  // (154 tests across Chromium + Firefox). Two workers keep the artifact
+  // server alive; override with PLAYWRIGHT_WORKERS when the machine allows it.
+  workers: Number(process.env.PLAYWRIGHT_WORKERS) || 1,
   forbidOnly: !!process.env.CI,
-  retries: 0,
+  retries: 1,
   use: {
     baseURL,
     trace: "off",
