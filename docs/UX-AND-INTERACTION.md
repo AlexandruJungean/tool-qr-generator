@@ -6,18 +6,17 @@ and progressively disclosed without replacing the preview.
 
 ## First viewport
 
-Desktop:
+Desktop (`lg` and up): three equal columns.
 
 ```text
 Compact header
 Payload type + input | Live preview + export | Customize
 ```
 
-Wide screens keep the three columns side by side. Narrower desktop stacks
-Customize under the preview and scrolls that panel in place so the code stays
-visible. Mobile: payload type → input → preview → export. Opening Customize
-keeps a compact sticky preview plus export. The homepage is the tool surface;
-legal pages hold policy copy.
+Tablet (`md`): two equal columns. Payload and Customize stack on the left;
+preview and export stay sticky on the right. Phone: payload → preview →
+export → Customize. Opening Customize on a phone keeps a compact sticky
+preview. The homepage is the tool surface; legal pages hold policy copy.
 
 ## Quick path and defaults
 
@@ -48,7 +47,7 @@ an optional transparent background, module and corner styles, finder
 rounding, quiet zone, and raster logo add/remove with size and corner
 rounding. Rounded modules join adjacent neighbors without visible seam
 lines. A center logo omits overlapping data modules instead of clipping
-them. Expert error-correction stays secondary. Four quiet-zone modules is the
+them. Error correction sits with the other Customize fields. Four quiet-zone modules is the
 proposed default; smaller values are allowed and raise a warning heuristic.
 Contrast/logo/quiet-zone/transparent-background warnings remain visible
 heuristics.

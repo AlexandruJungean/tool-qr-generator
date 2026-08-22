@@ -27,6 +27,18 @@ describe("raster quiet zone", () => {
     expect(rounded.data[center]).toBe(24);
   });
 
+  it("keeps square finder corners sharp even if a finder radius is set", () => {
+    const encoded = encodeQrPayload("https://example.com/finder", "M");
+    const image = rasterizeModules(encoded.modules, 0, {
+      modulePx: 8,
+      cornerStyle: "square",
+      finderRadius: 1,
+    });
+    expect(image.data[0]).toBe(24);
+    const innerRing = (12 * image.width + 12) * 4;
+    expect(image.data[innerRing]).toBe(255);
+  });
+
   it("paints unified rounded finders on a real QR matrix", () => {
     const encoded = encodeQrPayload("https://example.com/finder", "M");
     const rounded = rasterizeModules(encoded.modules, 4, {

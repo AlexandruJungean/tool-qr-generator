@@ -80,5 +80,37 @@ test.describe("generator happy path", () => {
     );
     await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
   });
+
+  test("uses three equal columns on a wide desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const payload = await page.locator("[data-generator-column=payload]").boundingBox();
+    const preview = await page.locator("[data-generator-column=preview]").boundingBox();
+    const customize = await page
+      .locator("[data-generator-column=customize]")
+      .boundingBox();
+    expect(payload && preview && customize).toBeTruthy();
+    expect(preview!.x).toBeGreaterThan(payload!.x);
+    expect(customize!.x).toBeGreaterThan(preview!.x);
+    const widths = [payload!.width, preview!.width, customize!.width];
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(48);
+  });
+
+  test("keeps preview beside the form on a tablet viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/tablet");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
+    const payload = await page.locator("[data-generator-column=payload]").boundingBox();
+    const preview = await page.locator("[data-generator-column=preview]").boundingBox();
+    expect(payload && preview).toBeTruthy();
+    expect(preview!.x).toBeGreaterThan(payload!.x);
+
+    await page.locator("summary", { hasText: "Customize" }).click();
+    await page.locator("#qr-logo").evaluate((node) =>
+      node.scrollIntoView({ block: "end", inline: "nearest" }),
+    );
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
+  });
 });
 

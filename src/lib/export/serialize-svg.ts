@@ -223,7 +223,7 @@ export function serializeRestrictedSvg(input: RestrictedSvgInput): {
 
   const { geometry, background, moduleStyle, cornerStyle } = model.value;
   const size = geometry.sizeModules;
-  const unified = usesUnifiedFinders(geometry.moduleCount, cornerStyle);
+  const unified = usesUnifiedFinders(geometry.moduleCount);
   const crisp = moduleStyle === "square" && cornerStyle === "square";
   const parts = [
     `<svg xmlns="${SVG_XMLNS}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" shape-rendering="${crisp ? "crispEdges" : "geometricPrecision"}" role="img">`,

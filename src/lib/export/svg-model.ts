@@ -3,6 +3,7 @@ import {
   GENERATOR_DEFAULTS,
   isTransparentBackground,
 } from "@/lib/qr/defaults";
+import { finderTightness } from "@/lib/qr/finders";
 import { createQrGeometry, type QrGeometry } from "@/lib/qr/geometry";
 import { layoutCenterLogo } from "@/lib/qr/logo-layout";
 import { parseHexColor } from "@/lib/qr/warnings";
@@ -165,7 +166,10 @@ export function createRestrictedSvgModel(input: RestrictedSvgInput): SvgModelRes
       background,
       moduleStyle: input.moduleStyle ?? "square",
       cornerStyle: input.cornerStyle ?? "square",
-      finderRadius: input.finderRadius ?? GENERATOR_DEFAULTS.finderRadius,
+      finderRadius: finderTightness(
+        input.cornerStyle ?? "square",
+        input.finderRadius ?? GENERATOR_DEFAULTS.finderRadius,
+      ),
       logo,
     },
   };

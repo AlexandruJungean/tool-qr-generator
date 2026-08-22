@@ -80,6 +80,7 @@ test.describe("exports and logo", () => {
     await page.locator("#payload-url").fill("https://example.com/logo-ui");
     await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible();
     await page.locator("summary", { hasText: "Customize" }).click();
+    await expect(page.getByText(/drop an image here/i)).toBeVisible();
     await page.locator("#qr-logo").setInputFiles({
       name: "logo.png",
       mimeType: "image/png",
@@ -88,7 +89,6 @@ test.describe("exports and logo", () => {
     await expect(
       page.getByText(/error correction was raised to h/i),
     ).toBeVisible();
-    await page.locator("summary", { hasText: "Expert controls" }).click();
     await expect(page.locator("#qr-ecc")).toHaveValue("H");
     await page.locator("#qr-logo-size").fill("0.5");
     await expect(page.getByText(/logo covers a large part/i)).toBeVisible();

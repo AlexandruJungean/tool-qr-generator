@@ -27,11 +27,15 @@ export function isFinderModule(x: number, y: number, count: number): boolean {
   );
 }
 
-export function usesUnifiedFinders(
-  moduleCount: number,
+export function usesUnifiedFinders(moduleCount: number): boolean {
+  return moduleCount >= MIN_UNIFIED_FINDER_MODULES;
+}
+
+export function finderTightness(
   cornerStyle: CornerStyle,
-): boolean {
-  return cornerStyle === "rounded" && moduleCount >= MIN_UNIFIED_FINDER_MODULES;
+  finderRadius: number,
+): number {
+  return cornerStyle === "rounded" ? clampUnit(finderRadius) : 0;
 }
 
 export function finderCellIsDark(localX: number, localY: number): boolean {

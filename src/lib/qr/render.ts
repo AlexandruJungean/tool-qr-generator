@@ -7,7 +7,7 @@ import {
   CONNECTED_MODULE_RADIUS,
   MODULE_SEAM_OVERLAP,
   connectedRadii,
-  expandModuleRect,
+  edgeOverlapRects,
   moduleHiddenByLogo,
   neighborsOf,
   radiiArray,
@@ -15,6 +15,7 @@ import {
 import {
   FINDER_SIZE,
   finderOrigins,
+  finderTightness,
   isFinderModule,
   roundedRectRadius,
   usesUnifiedFinders,
@@ -58,6 +59,7 @@ function paintUnifiedFinder(
   originY: number,
   modulePx: number,
   foreground: string,
+  background: string,
   tightness: number,
 ): void {
   const outer = FINDER_SIZE * modulePx;
@@ -71,17 +73,28 @@ function paintUnifiedFinder(
     roundedRectRadius(outer, tightness),
     foreground,
   );
-  context.save();
-  context.globalCompositeOperation = "destination-out";
-  fillRoundedRect(
-    context,
-    originX + modulePx,
-    originY + modulePx,
-    inner,
-    roundedRectRadius(inner, tightness),
-    "#000000",
-  );
-  context.restore();
+  if (isTransparentBackground(background)) {
+    context.save();
+    context.globalCompositeOperation = "destination-out";
+    fillRoundedRect(
+      context,
+      originX + modulePx,
+      originY + modulePx,
+      inner,
+      roundedRectRadius(inner, tightness),
+      "#000000",
+    );
+    context.restore();
+  } else {
+    fillRoundedRect(
+      context,
+      originX + modulePx,
+      originY + modulePx,
+      inner,
+      roundedRectRadius(inner, tightness),
+      background,
+    );
+  }
   fillRoundedRect(
     context,
     originX + 2 * modulePx,
@@ -100,15 +113,19 @@ export function paintQr(
   const quietZoneModules = enforcedQuietZone(input.quietZoneModules);
   const sizeModules = count + quietZoneModules * 2;
   const modulePx = input.pixelSize / sizeModules;
-  const unified = usesUnifiedFinders(count, input.cornerStyle);
-  const finderRadius = input.finderRadius ?? 0.5;
+  const unified = usesUnifiedFinders(count);
+  const finderRadius = finderTightness(
+    input.cornerStyle,
+    input.finderRadius ?? 0.5,
+  );
   context.clearRect(0, 0, input.pixelSize, input.pixelSize);
-  if (!isTransparentBackground(input.background)) {
+  const opaqueBackground = !isTransparentBackground(input.background);
+  if (opaqueBackground) {
     context.fillStyle = input.background;
     context.fillRect(0, 0, input.pixelSize, input.pixelSize);
   }
 
-  const overlapPx = Math.max(1, modulePx * MODULE_SEAM_OVERLAP);
+  const overlapPx = modulePx * MODULE_SEAM_OVERLAP;
   context.fillStyle = input.foreground;
   context.beginPath();
   for (let y = 0; y < count; y += 1) {
@@ -138,13 +155,8 @@ export function paintQr(
         quietZoneModules,
         input.hideLogo ?? null,
       );
-      const box = expandModuleRect(
-        (x + quietZoneModules) * modulePx,
-        (y + quietZoneModules) * modulePx,
-        modulePx,
-        neighbors,
-        overlapPx,
-      );
+      const moduleX = (x + quietZoneModules) * modulePx;
+      const moduleY = (y + quietZoneModules) * modulePx;
       const finder = isFinderModule(x, y, count);
       const connected = !finder && input.moduleStyle === "rounded";
       const rounded = finder
@@ -152,23 +164,32 @@ export function paintQr(
         : input.moduleStyle === "rounded";
       if (connected && typeof context.roundRect === "function") {
         context.roundRect(
-          box.x,
-          box.y,
-          box.width,
-          box.height,
+          moduleX,
+          moduleY,
+          modulePx,
+          modulePx,
           radiiArray(
             connectedRadii(neighbors, modulePx * CONNECTED_MODULE_RADIUS),
           ),
         );
       } else if (rounded && typeof context.roundRect === "function") {
         context.roundRect(
-          box.x,
-          box.y,
-          box.width,
-          box.height,
+          moduleX,
+          moduleY,
+          modulePx,
+          modulePx,
           modulePx * 0.35,
         );
       } else {
+        context.rect(moduleX, moduleY, modulePx, modulePx);
+      }
+      for (const box of edgeOverlapRects(
+        moduleX,
+        moduleY,
+        modulePx,
+        neighbors,
+        overlapPx,
+      )) {
         context.rect(box.x, box.y, box.width, box.height);
       }
     }
@@ -183,9 +204,18 @@ export function paintQr(
         (origin.y + quietZoneModules) * modulePx,
         modulePx,
         input.foreground,
+        input.background,
         finderRadius,
       );
     }
+  }
+
+  if (opaqueBackground) {
+    context.save();
+    context.globalCompositeOperation = "destination-over";
+    context.fillStyle = input.background;
+    context.fillRect(0, 0, input.pixelSize, input.pixelSize);
+    context.restore();
   }
 }
 

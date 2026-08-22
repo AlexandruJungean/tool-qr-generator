@@ -39,7 +39,7 @@ export function PayloadTypeSelector({
     <div
       role="radiogroup"
       aria-label="Payload type"
-      className="flex flex-wrap gap-1"
+      className="flex flex-wrap gap-1.5"
       onKeyDown={handleKeyDown}
     >
       {PAYLOAD_TYPES.map((type) => {
@@ -52,7 +52,7 @@ export function PayloadTypeSelector({
             aria-checked={selected}
             aria-controls="payload-fields"
             tabIndex={selected ? 0 : -1}
-            className={`rounded-md px-3 py-1.5 text-sm ${
+            className={`rounded-lg px-2.5 py-1.5 text-sm ${
               selected
                 ? "bg-brand text-background-deep"
                 : "bg-white/[0.03] text-text-secondary hover:text-text"

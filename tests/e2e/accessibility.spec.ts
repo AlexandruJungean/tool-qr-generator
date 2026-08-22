@@ -100,8 +100,6 @@ test.describe("accessibility", () => {
     );
 
     await expect(page.locator("#qr-quiet-zone")).toBeVisible();
-    await page.locator("summary", { hasText: "Expert controls" }).focus();
-    await page.keyboard.press("Enter");
     await expect(page.locator("#qr-ecc")).toBeVisible();
 
     await page.getByRole("radio", { name: "Wi-Fi" }).click();

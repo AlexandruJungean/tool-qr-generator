@@ -103,7 +103,6 @@ test.describe("generator failure paths", () => {
       buffer: Buffer.from(pngFixture(16, 16)),
     });
     await expect(page.getByRole("button", { name: "Remove logo" })).toBeVisible();
-    await page.locator("summary", { hasText: "Expert controls" }).click();
     await expect(page.locator("#qr-ecc")).toHaveValue("H");
 
     await page.getByRole("radio", { name: "Text" }).click();

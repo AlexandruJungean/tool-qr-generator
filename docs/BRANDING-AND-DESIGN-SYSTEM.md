@@ -16,6 +16,11 @@ The products form a visually related **Jungean Tools** suite. The portfolio at
 | `--text-muted` | `#8f8f8f` | metadata/hints |
 | `--error` | `#d66f6f` | validation/destructive state |
 | `--product-accent` | `#F43F5E` | restrained product-specific state |
+| `--rule` | `#474644` | header/footer hairline |
+| shell max-width | `113.75rem` | portfolio `.nav-container` |
+| page gutter | `2.5rem` / `2rem` / `1rem` | portfolio `padding-global` |
+| logo | `10rem` / `8rem` | portfolio `.brand-logo` |
+| control radius | `0.5rem` | `--radius8` |
 
 The product accent is secondary. Navigation, typography, surfaces, footer, and
 focus behavior must still be recognizably aligned with the portfolio.
@@ -40,9 +45,9 @@ focus behavior must still be recognizably aligned with the portfolio.
 - High-contrast QR defaults take precedence over dark-theme visual consistency
   inside the code itself.
 
-Desktop uses input left / preview right; mobile uses input, preview, then a
-visible export action. **Customize** opens beside or under the preview without
-hiding it. The homepage is a tool surface, not an article.
+Desktop uses three equal columns. Tablet uses two equal columns with a sticky
+preview. Mobile stacks input, preview, then export. **Customize** never hides
+the preview. The homepage is a tool surface, not an article.
 
 ## Voice
 

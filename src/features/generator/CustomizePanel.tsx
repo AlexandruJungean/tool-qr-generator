@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useState, type DragEvent } from "react";
+import { fieldClass } from "./Field";
 import {
   ERROR_CORRECTION_LEVELS,
   GENERATOR_DEFAULTS,
@@ -73,7 +74,7 @@ export function CustomizePanel({
 }) {
   return (
     <details
-      className="rounded-lg bg-white/[0.03] p-3"
+      className="rounded-lg bg-white/[0.03] p-4"
       open={open}
       onToggle={(event) =>
         onOpenChange((event.currentTarget as HTMLDetailsElement).open)
@@ -149,7 +150,7 @@ export function CustomizePanel({
             min={MIN_QUIET_ZONE_MODULES}
             max={MAX_QUIET_ZONE_MODULES}
             aria-describedby="qr-quiet-zone-hint"
-            className="mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
+            className={fieldClass}
             value={quietZoneModules}
             onChange={(event) => setQuietZone(Number(event.target.value))}
           />
@@ -164,20 +165,10 @@ export function CustomizePanel({
           <p className="mt-1 text-xs text-text-muted">
             JPEG, PNG, or WebP. Stays in this browser.
           </p>
-          <input
-            id="qr-logo"
-            className="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:text-text"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          <LogoDrop
             disabled={logoBusy}
-            aria-busy={logoBusy}
-            aria-describedby={logoBusy ? "qr-logo-busy" : undefined}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) {
-                void addLogo(file);
-              }
-              event.target.value = "";
+            onFile={(file) => {
+              void addLogo(file);
             }}
           />
           {logoBusy ? (
@@ -240,36 +231,105 @@ export function CustomizePanel({
             </p>
           ) : null}
         </div>
-        <details className="rounded-md border border-white/10 p-3">
-          <summary className="cursor-pointer text-sm font-semibold">
-            Expert controls
-          </summary>
-          <div className="mt-3 space-y-3">
-            <div>
-              <label htmlFor="qr-ecc" className="text-sm font-semibold">
-                Error correction
-              </label>
-              <select
-                id="qr-ecc"
-                className="mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
-                value={errorCorrection}
-                onChange={(event) =>
-                  setErrorCorrection(
-                    event.target.value as (typeof ERROR_CORRECTION_LEVELS)[number],
-                  )
-                }
-              >
-                {ERROR_CORRECTION_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </details>
+        <div>
+          <label htmlFor="qr-ecc" className="text-sm font-semibold">
+            Error correction
+          </label>
+          <select
+            id="qr-ecc"
+            className={fieldClass}
+            value={errorCorrection}
+            onChange={(event) =>
+              setErrorCorrection(
+                event.target.value as (typeof ERROR_CORRECTION_LEVELS)[number],
+              )
+            }
+          >
+            {ERROR_CORRECTION_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
     </details>
+  );
+}
+
+function LogoDrop({
+  disabled,
+  onFile,
+}: {
+  disabled: boolean;
+  onFile: (file: File) => void;
+}) {
+  const [dragDepth, setDragDepth] = useState(0);
+  const dragging = dragDepth > 0;
+
+  function takeFile(files: FileList | null) {
+    const file = files?.[0];
+    if (file) {
+      onFile(file);
+    }
+  }
+
+  function handleDragEnter(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    if (disabled) {
+      return;
+    }
+    setDragDepth((count) => count + 1);
+  }
+
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = disabled ? "none" : "copy";
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragDepth((count) => Math.max(0, count - 1));
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragDepth(0);
+    if (!disabled) {
+      takeFile(event.dataTransfer.files);
+    }
+  }
+
+  return (
+    <div
+      className={`mt-2 rounded-lg border border-dashed px-3 py-4 text-center text-sm transition-colors ${
+        dragging
+          ? "border-brand bg-[rgba(103,139,158,0.06)] text-text"
+          : "border-white/[0.12] text-text-secondary"
+      } ${disabled ? "opacity-50" : ""}`}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <input
+        id="qr-logo"
+        className="sr-only"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        disabled={disabled}
+        aria-busy={disabled}
+        aria-describedby={disabled ? "qr-logo-busy" : undefined}
+        onChange={(event) => {
+          takeFile(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      <label htmlFor="qr-logo" className="cursor-pointer">
+        <span className="font-semibold text-text">Choose a file</span>
+        <span className="hidden md:inline"> or drop an image here</span>
+      </label>
+    </div>
   );
 }
 
@@ -326,22 +386,22 @@ function BackgroundField({
   value: string;
   onChange: (value: string) => void;
 }) {
-  const lastOpaque = useRef(
+  const [lastOpaque, setLastOpaque] = useState(() =>
     isTransparentBackground(value)
       ? GENERATOR_DEFAULTS.background
       : value,
   );
-  if (!isTransparentBackground(value)) {
-    lastOpaque.current = value;
-  }
   const transparent = isTransparentBackground(value);
+  if (!transparent && value !== lastOpaque) {
+    setLastOpaque(value);
+  }
 
   return (
     <div>
       <ColorField
         id="qr-background"
         label="Background"
-        value={transparent ? lastOpaque.current : value}
+        value={transparent ? lastOpaque : value}
         onChange={onChange}
         disabled={transparent}
       />
@@ -352,9 +412,7 @@ function BackgroundField({
           checked={transparent}
           onChange={(event) =>
             onChange(
-              event.target.checked
-                ? TRANSPARENT_BACKGROUND
-                : lastOpaque.current,
+              event.target.checked ? TRANSPARENT_BACKGROUND : lastOpaque,
             )
           }
         />
@@ -393,12 +451,16 @@ function ColorField({
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      <div className="mt-1 flex items-center gap-2">
+      <div
+        className={`mt-1 flex overflow-hidden rounded-lg border border-white/[0.06] ${
+          disabled ? "opacity-50" : ""
+        }`}
+      >
         <input
           id={id}
           type="color"
           disabled={disabled}
-          className="h-10 w-12 rounded-md border border-white/10 bg-transparent disabled:opacity-50"
+          className="color-fill"
           value={normalizeHexColor(value) ?? "#000000"}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -408,7 +470,7 @@ function ColorField({
           aria-invalid={Boolean(draft) && !valid}
           aria-describedby={!valid ? `${id}-hex-error` : undefined}
           disabled={disabled}
-          className="w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm disabled:opacity-50"
+          className="min-w-0 flex-1 border-0 bg-background-deep px-3 py-2 text-sm"
           value={draft}
           spellCheck={false}
           autoComplete="off"

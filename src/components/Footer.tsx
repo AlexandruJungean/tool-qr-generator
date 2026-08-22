@@ -2,8 +2,8 @@ import { FOOTER_LEGAL_LINKS } from "@/lib/legal";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/5 bg-background-deep">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-rule bg-background-deep">
+      <div className="page-shell flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-text-muted">
           Developed by{" "}
           <a

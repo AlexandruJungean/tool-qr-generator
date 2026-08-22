@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { serializeRestrictedSvg } from "@/lib/export/serialize-svg";
 import {
   MODULE_SEAM_OVERLAP,
+  connectedModuleSvgPath,
   connectedRadii,
+  edgeOverlapRects,
   expandModuleRect,
   moduleHiddenByLogo,
   neighborsOf,
@@ -35,6 +37,26 @@ describe("connected modules", () => {
       width: 1 + MODULE_SEAM_OVERLAP,
       height: 1,
     });
+  });
+
+  it("closes seams on edges without filling a diagonal gap", () => {
+    const neighbors = {
+      left: false,
+      right: true,
+      top: false,
+      bottom: true,
+    };
+    expect(edgeOverlapRects(5, 6, 1, neighbors, MODULE_SEAM_OVERLAP)).toEqual([
+      { x: 6, y: 6, width: MODULE_SEAM_OVERLAP, height: 1 },
+      { x: 5, y: 7, width: 1, height: MODULE_SEAM_OVERLAP },
+    ]);
+    const path = connectedModuleSvgPath(
+      5,
+      6,
+      connectedRadii(neighbors),
+      neighbors,
+    );
+    expect(path).not.toContain("h1.08v1.08");
   });
 
   it("rounds only corners that have no orthogonal neighbors", () => {

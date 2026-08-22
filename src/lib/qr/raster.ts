@@ -9,6 +9,7 @@ import {
 import {
   FINDER_SIZE,
   finderOrigins,
+  finderTightness,
   isFinderModule,
   pointInRoundedRect,
   pointInUnifiedFinder,
@@ -85,7 +86,7 @@ function paintModules(
   paintFinder: (originX: number, originY: number) => void,
   style: RasterStyle,
 ): void {
-  const unified = usesUnifiedFinders(modules.length, style.cornerStyle);
+  const unified = usesUnifiedFinders(modules.length);
   for (let y = 0; y < modules.length; y += 1) {
     for (let x = 0; x < modules[y]!.length; x += 1) {
       if (!modules[y]![x]) {
@@ -202,7 +203,7 @@ export function rasterizeModules(
               x0,
               y0,
               modulePx,
-              style.finderRadius,
+              finderTightness(style.cornerStyle, style.finderRadius),
             )
           ) {
             fillRgb(data, ((y0 + py) * width + (x0 + px)) * 4, foreground);
@@ -284,7 +285,7 @@ export function rasterizeToPixelSize(
               x0,
               y0,
               (x1 - x0) / FINDER_SIZE,
-              style.finderRadius,
+              finderTightness(style.cornerStyle, style.finderRadius),
             )
           ) {
             fillRgb(data, (py * pixelSize + px) * 4, foreground);

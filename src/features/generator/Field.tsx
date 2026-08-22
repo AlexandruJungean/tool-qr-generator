@@ -5,8 +5,8 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 
-const fieldClass =
-  "mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm text-text placeholder:text-text-muted";
+export const fieldClass =
+  "mt-1 w-full rounded-lg border border-white/[0.06] bg-background-deep px-3 py-2 text-sm text-text placeholder:text-text-muted";
 
 export function Field({
   id,

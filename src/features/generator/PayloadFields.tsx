@@ -171,7 +171,7 @@ export function PayloadFields({
               hint="Shown so you can check it. Nothing is uploaded."
             />
           ) : null}
-          <details className="rounded-md bg-white/[0.03] p-3">
+          <details className="rounded-lg bg-white/[0.03] p-3">
             <summary className="cursor-pointer text-sm font-semibold">
               Optional Wi-Fi fields
             </summary>
@@ -197,7 +197,7 @@ export function PayloadFields({
             onChange={(event) => patch({ vcardFn: event.target.value })}
             error={errorFor("vcardFn", true)}
           />
-          <details className="rounded-md bg-white/[0.03] p-3">
+          <details className="rounded-lg bg-white/[0.03] p-3">
             <summary className="cursor-pointer text-sm font-semibold">
               Optional vCard fields
             </summary>
@@ -310,7 +310,7 @@ function FieldSelect({
       </label>
       <select
         id={id}
-        className="mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
+        className="mt-1 w-full rounded-lg border border-white/[0.06] bg-background-deep px-3 py-2 text-sm"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >

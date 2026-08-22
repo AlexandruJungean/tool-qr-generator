@@ -114,6 +114,33 @@ export function expandModuleRect(
   };
 }
 
+export function edgeOverlapRects(
+  x: number,
+  y: number,
+  size: number,
+  neighbors: Neighbors,
+  overlap: number,
+): { x: number; y: number; width: number; height: number }[] {
+  const extra = Math.max(0, overlap);
+  if (extra === 0) {
+    return [];
+  }
+  const rects: { x: number; y: number; width: number; height: number }[] = [];
+  if (neighbors.left) {
+    rects.push({ x: x - extra, y, width: extra, height: size });
+  }
+  if (neighbors.right) {
+    rects.push({ x: x + size, y, width: extra, height: size });
+  }
+  if (neighbors.top) {
+    rects.push({ x, y: y - extra, width: size, height: extra });
+  }
+  if (neighbors.bottom) {
+    rects.push({ x, y: y + size, width: size, height: extra });
+  }
+  return rects;
+}
+
 export function pointInConnectedModule(
   px: number,
   py: number,
@@ -170,6 +197,20 @@ function svgNum(value: number): string {
   return String(Math.round(value * 1000) / 1000);
 }
 
+function edgeOverlapSvgPath(
+  x: number,
+  y: number,
+  neighbors: Neighbors,
+): string {
+  return edgeOverlapRects(x, y, 1, neighbors, MODULE_SEAM_OVERLAP)
+    .map((box) => {
+      const x1 = box.x + box.width;
+      const y1 = box.y + box.height;
+      return `M${svgNum(box.x)} ${svgNum(box.y)}H${svgNum(x1)}V${svgNum(y1)}H${svgNum(box.x)}z`;
+    })
+    .join("");
+}
+
 export function connectedModuleSvgPath(
   x: number,
   y: number,
@@ -181,17 +222,14 @@ export function connectedModuleSvgPath(
     bottom: false,
   },
 ): string {
-  const box = expandModuleRect(x, y, 1, neighbors, MODULE_SEAM_OVERLAP);
-  const x0 = box.x;
-  const y0 = box.y;
-  const x1 = box.x + box.width;
-  const y1 = box.y + box.height;
+  const overlaps = edgeOverlapSvgPath(x, y, neighbors);
   if (radii.tl === 0 && radii.tr === 0 && radii.br === 0 && radii.bl === 0) {
-    if (box.width === 1 && box.height === 1) {
-      return `M${x} ${y}h1v1h-1z`;
-    }
-    return `M${x} ${y}h0M${svgNum(x0)} ${svgNum(y0)}h${svgNum(box.width)}v${svgNum(box.height)}h${svgNum(-box.width)}z`;
+    return `M${x} ${y}h1v1h-1z${overlaps}`;
   }
+  const x0 = x;
+  const y0 = y;
+  const x1 = x + 1;
+  const y1 = y + 1;
   const { tl, tr, br, bl } = radii;
   const arc = (radius: number, toX: number, toY: number) =>
     `A${svgNum(radius)} ${svgNum(radius)} 0 0 1 ${svgNum(toX)} ${svgNum(toY)}`;
@@ -207,5 +245,6 @@ export function connectedModuleSvgPath(
     `V${svgNum(y0 + tl)}`,
     tl > 0 ? arc(tl, x0 + tl, y0) : `L${svgNum(x0)} ${svgNum(y0)}`,
     "z",
+    overlaps,
   ].join("");
 }
