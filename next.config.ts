@@ -2,15 +2,21 @@ import type { NextConfig } from "next";
 
 // Static Next HTML still needs script/style 'unsafe-inline' for the framework
 // bootstrap. Per-request nonces would force dynamic rendering and break the
-// build-once artifact. connect-src is 'none': tool routes use document
-// navigation only and must not fetch, upload, or open sockets.
+// build-once artifact. Production connect-src is 'none': tool routes use
+// document navigation only and must not fetch, upload, or open sockets.
+// `next dev` must allow same-origin + HMR websockets or the generator client
+// never hydrates and the preview stays empty after a valid URL is typed.
+const isDev = process.env.NODE_ENV !== "production";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  isDev
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data: blob:",
-  "connect-src 'none'",
+  isDev ? "connect-src 'self' ws: wss:" : "connect-src 'none'",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",

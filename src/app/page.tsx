@@ -30,7 +30,8 @@ export default function Home() {
           routes load same-origin assets only and do not upload your content.
         </p>
         <p>
-          Contrast and logo-coverage messages are heuristics. They do not prove
+          Contrast, logo-coverage, quiet-zone, and transparent-background
+          messages are heuristics. They do not prove
           that a code will or will not scan. No QR generator can guarantee a
           scan in every camera, app, screen, print process, or lighting
           condition.

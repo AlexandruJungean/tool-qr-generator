@@ -52,6 +52,8 @@ test.describe("exports and logo", () => {
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
     await page.locator("summary", { hasText: "Customize" }).click();
     await page.getByRole("radio", { name: "Rounded" }).first().check();
+    await page.getByRole("radio", { name: "Rounded" }).nth(1).check();
+    await expect(page.locator("#qr-finder-radius")).toBeVisible();
     await page.locator("#export-size").selectOption("512");
 
     const pngDownload = page.waitForEvent("download");

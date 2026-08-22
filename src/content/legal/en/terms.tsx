@@ -73,10 +73,13 @@ export function TermsEn() {
           The service is a browser-local static QR generator. It can encode
           URL (http and https only), plain text, email (RFC 6068 mailto),
           phone (RFC 3966 tel), SMS (RFC 5724 sms), Wi-Fi (the documented
-          ZXing WIFI dialect), and vCard 4.0. You may set colours, error
-          correction, module and corner style, a quiet zone of at least four
-          modules, and an optional JPEG, PNG, or WebP centre logo. You may
-          export PNG and a restricted SVG without an account or watermark.
+          ZXing WIFI dialect), and vCard 4.0.           You may set colours, a transparent background, error
+          correction, module and corner style (rounded modules join
+          neighbouring dots), finder rounding, a quiet zone (four modules is
+          the proposed default), and an optional JPEG, PNG, or WebP centre
+          logo. Overlapping data modules under a logo are omitted rather than
+          clipped. You may export PNG and a restricted SVG
+          without an account or watermark.
         </p>
         <p>
           The service is an information-society service offered free of
@@ -203,16 +206,16 @@ export function TermsEn() {
           level, or lighting condition.
         </p>
         <p>
-          Contrast and logo-coverage messages are versioned heuristics. They
-          do not prove success or failure. Independent decoder tests and
-          representative physical device or print checks, when recorded, are
-          release gates. They are not a warranty that your code will scan
-          for a third party.
+          Contrast, logo-coverage, and transparent-background messages are
+          versioned heuristics. They do not prove success or failure.
+          Independent decoder tests and representative physical device or
+          print checks, when recorded, are release gates. They are not a
+          warranty that your code will scan for a third party.
         </p>
         <p>
-          A quiet zone of at least four modules is mandatory in the product.
-          That rule reduces a known class of failures. It is not a scan
-          guarantee.
+          Four quiet-zone modules is the proposed default. You may reduce it;
+          a warning appears below four. That warning is a heuristic. It is
+          not a scan guarantee.
         </p>
       </Article>
 

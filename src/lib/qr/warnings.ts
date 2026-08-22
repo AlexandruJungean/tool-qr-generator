@@ -1,3 +1,5 @@
+import { isTransparentBackground } from "./defaults";
+
 export const CONTRAST_HEURISTIC = {
   version: 1,
   warnBelow: 4.5,
@@ -8,14 +10,31 @@ export const LOGO_COVERAGE_HEURISTIC = {
   warnAbove: 0.2,
 } as const;
 
+export const QUIET_ZONE_HEURISTIC = {
+  version: 1,
+  warnBelow: 4,
+} as const;
+
+export const TRANSPARENT_BACKGROUND_HEURISTIC = {
+  version: 1,
+} as const;
+
 export const WARNING_COPY = {
   contrast:
     "Foreground and background contrast may be hard to scan. This warning is a heuristic, not proof that a scan will succeed or fail.",
   logoCoverage:
     "The logo covers a large part of the code. This warning is a heuristic, not proof that a scan will succeed or fail.",
+  quietZone:
+    "The quiet zone is smaller than four modules. This warning is a heuristic, not proof that a scan will succeed or fail.",
+  transparentBackground:
+    "A transparent background has no contrast of its own. This warning is a heuristic, not proof that a scan will succeed or fail.",
 } as const;
 
-export type WarningKind = "contrast" | "logoCoverage";
+export type WarningKind =
+  | "contrast"
+  | "logoCoverage"
+  | "quietZone"
+  | "transparentBackground";
 
 export type CompatibilityWarning = {
   kind: WarningKind;
@@ -82,17 +101,38 @@ export function logoCoverageRatio(input: {
 export function evaluateCompatibilityWarnings(input: {
   foreground: string;
   background: string;
+  quietZoneModules?: number;
   logo?: { widthModules: number; heightModules: number; moduleCount: number };
 }): CompatibilityWarning[] {
   const warnings: CompatibilityWarning[] = [];
-  const contrast = contrastRatio(input.foreground, input.background);
-  if (contrast !== null && contrast < CONTRAST_HEURISTIC.warnBelow) {
+  if (
+    input.quietZoneModules !== undefined &&
+    input.quietZoneModules < QUIET_ZONE_HEURISTIC.warnBelow
+  ) {
     warnings.push({
-      kind: "contrast",
-      version: CONTRAST_HEURISTIC.version,
-      message: WARNING_COPY.contrast,
+      kind: "quietZone",
+      version: QUIET_ZONE_HEURISTIC.version,
+      message: WARNING_COPY.quietZone,
       heuristic: true,
     });
+  }
+  if (isTransparentBackground(input.background)) {
+    warnings.push({
+      kind: "transparentBackground",
+      version: TRANSPARENT_BACKGROUND_HEURISTIC.version,
+      message: WARNING_COPY.transparentBackground,
+      heuristic: true,
+    });
+  } else {
+    const contrast = contrastRatio(input.foreground, input.background);
+    if (contrast !== null && contrast < CONTRAST_HEURISTIC.warnBelow) {
+      warnings.push({
+        kind: "contrast",
+        version: CONTRAST_HEURISTIC.version,
+        message: WARNING_COPY.contrast,
+        heuristic: true,
+      });
+    }
   }
   if (input.logo) {
     const coverage = logoCoverageRatio({

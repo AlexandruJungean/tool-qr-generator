@@ -61,9 +61,11 @@ These limits are security bounds, not marketing claims.
 
 ## Scan-compatibility claims
 
-- Enforce at least four modules of quiet zone.
-- Contrast and logo-coverage warnings use deterministic tested calculations
-  and are labeled as heuristics, not success/failure guarantees.
+- Four quiet-zone modules is the proposed default. Values below four raise a
+  warning heuristic.
+- Contrast, logo-coverage, and transparent-background warnings use
+  deterministic tested calculations and are labeled as heuristics, not
+  success/failure guarantees.
 - Independent decode tests and representative physical device/print checks are
   release gates. Passing them does not guarantee all future scans.
 

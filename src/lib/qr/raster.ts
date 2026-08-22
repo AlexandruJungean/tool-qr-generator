@@ -1,18 +1,31 @@
 import type { CornerStyle, ModuleStyle } from "./defaults";
-import { MIN_QUIET_ZONE_MODULES, resolveQuietZone } from "./quiet-zone";
+import {
+  CONNECTED_MODULE_RADIUS,
+  connectedRadii,
+  moduleHiddenByLogo,
+  neighborsOf,
+  pointInConnectedModule,
+} from "./connected-modules";
+import {
+  FINDER_SIZE,
+  finderOrigins,
+  isFinderModule,
+  pointInRoundedRect,
+  pointInUnifiedFinder,
+  usesUnifiedFinders,
+} from "./finders";
+import type { LogoLayout, LogoRect } from "./logo-layout";
+import {
+  RECOMMENDED_QUIET_ZONE_MODULES,
+  resolveQuietZone,
+} from "./quiet-zone";
 
 export type Rgb = readonly [number, number, number];
 
 export const DEFAULT_RASTER_FOREGROUND: Rgb = [24, 24, 24];
 export const DEFAULT_RASTER_BACKGROUND: Rgb = [255, 255, 255];
 
-export function isFinderModule(x: number, y: number, count: number): boolean {
-  return (
-    (x < 7 && y < 7) ||
-    (x >= count - 7 && y < 7) ||
-    (x < 7 && y >= count - 7)
-  );
-}
+export { isFinderModule };
 
 function moduleIsRounded(
   x: number,
@@ -34,25 +47,91 @@ function inRoundedModule(
   x1: number,
   y1: number,
 ): boolean {
-  const radius = Math.min(x1 - x0, y1 - y0) * 0.35;
-  if (px >= x0 + radius && px < x1 - radius) {
-    return py >= y0 && py < y1;
-  }
-  if (py >= y0 + radius && py < y1 - radius) {
-    return px >= x0 && px < x1;
-  }
-  const cx = px < x0 + radius ? x0 + radius : x1 - radius;
-  const cy = py < y0 + radius ? y0 + radius : y1 - radius;
-  const dx = px + 0.5 - cx;
-  const dy = py + 0.5 - cy;
-  return dx * dx + dy * dy <= radius * radius;
+  return pointInRoundedRect(
+    px,
+    py,
+    x0,
+    y0,
+    x1 - x0,
+    y1 - y0,
+    Math.min(x1 - x0, y1 - y0) * 0.35,
+  );
 }
 
 export function enforcedQuietZone(requested: number): number {
   const resolved = resolveQuietZone(
-    Number.isInteger(requested) ? requested : MIN_QUIET_ZONE_MODULES,
+    Number.isInteger(requested) ? requested : RECOMMENDED_QUIET_ZONE_MODULES,
   );
-  return resolved.ok ? resolved.value : MIN_QUIET_ZONE_MODULES;
+  return resolved.ok ? resolved.value : RECOMMENDED_QUIET_ZONE_MODULES;
+}
+
+type RasterStyle = {
+  moduleStyle: ModuleStyle;
+  cornerStyle: CornerStyle;
+  finderRadius: number;
+  hideLogo: LogoRect | null;
+};
+
+function paintModules(
+  modules: readonly (readonly boolean[])[],
+  quietZone: number,
+  paintModule: (
+    rounded: boolean,
+    x0: number,
+    y0: number,
+    connected: boolean,
+    neighbors: ReturnType<typeof neighborsOf>,
+  ) => void,
+  paintFinder: (originX: number, originY: number) => void,
+  style: RasterStyle,
+): void {
+  const unified = usesUnifiedFinders(modules.length, style.cornerStyle);
+  for (let y = 0; y < modules.length; y += 1) {
+    for (let x = 0; x < modules[y]!.length; x += 1) {
+      if (!modules[y]![x]) {
+        continue;
+      }
+      if (unified && isFinderModule(x, y, modules.length)) {
+        continue;
+      }
+      if (
+        moduleHiddenByLogo(x, y, modules.length, quietZone, style.hideLogo)
+      ) {
+        continue;
+      }
+      const finder = isFinderModule(x, y, modules.length);
+      paintModule(
+        moduleIsRounded(
+          x,
+          y,
+          modules.length,
+          style.moduleStyle,
+          style.cornerStyle,
+        ),
+        x + quietZone,
+        y + quietZone,
+        !finder && style.moduleStyle === "rounded",
+        neighborsOf(modules, x, y, quietZone, style.hideLogo),
+      );
+    }
+  }
+  if (unified) {
+    for (const origin of finderOrigins(modules.length)) {
+      paintFinder(origin.x + quietZone, origin.y + quietZone);
+    }
+  }
+}
+
+function fillRgb(
+  data: Uint8ClampedArray,
+  offset: number,
+  color: Rgb,
+  alpha = 255,
+): void {
+  data[offset] = color[0];
+  data[offset + 1] = color[1];
+  data[offset + 2] = color[2];
+  data[offset + 3] = alpha;
 }
 
 export function rasterizeModules(
@@ -64,50 +143,75 @@ export function rasterizeModules(
     background?: Rgb;
     moduleStyle?: ModuleStyle;
     cornerStyle?: CornerStyle;
+    finderRadius?: number;
+    hideLogo?: LogoRect | null;
   } = {},
 ): { data: Uint8ClampedArray; width: number; height: number } {
   const quietZone = enforcedQuietZone(quietZoneModules);
   const modulePx = options.modulePx ?? 8;
   const foreground = options.foreground ?? DEFAULT_RASTER_FOREGROUND;
   const background = options.background ?? DEFAULT_RASTER_BACKGROUND;
-  const moduleStyle = options.moduleStyle ?? "square";
-  const cornerStyle = options.cornerStyle ?? "square";
+  const style: RasterStyle = {
+    moduleStyle: options.moduleStyle ?? "square",
+    cornerStyle: options.cornerStyle ?? "square",
+    finderRadius: options.finderRadius ?? 0.5,
+    hideLogo: options.hideLogo ?? null,
+  };
   const count = modules.length + quietZone * 2;
   const width = count * modulePx;
   const data = new Uint8ClampedArray(width * width * 4);
   for (let index = 0; index < width * width; index += 1) {
-    const offset = index * 4;
-    data[offset] = background[0];
-    data[offset + 1] = background[1];
-    data[offset + 2] = background[2];
-    data[offset + 3] = 255;
+    fillRgb(data, index * 4, background);
   }
-  for (let y = 0; y < modules.length; y += 1) {
-    for (let x = 0; x < modules[y]!.length; x += 1) {
-      if (!modules[y]![x]) {
-        continue;
-      }
-      const rounded = moduleIsRounded(x, y, modules.length, moduleStyle, cornerStyle);
-      const x0 = (x + quietZone) * modulePx;
-      const y0 = (y + quietZone) * modulePx;
+  paintModules(
+    modules,
+    quietZone,
+    (rounded, mx0, my0, connected, neighbors) => {
+      const x0 = mx0 * modulePx;
+      const y0 = my0 * modulePx;
       const x1 = x0 + modulePx;
       const y1 = y0 + modulePx;
+      const radii = connected
+        ? connectedRadii(neighbors, modulePx * CONNECTED_MODULE_RADIUS)
+        : null;
       for (let py = 0; py < modulePx; py += 1) {
         for (let px = 0; px < modulePx; px += 1) {
           const ix = x0 + px;
           const iy = y0 + py;
-          if (rounded && !inRoundedModule(ix, iy, x0, y0, x1, y1)) {
+          if (radii) {
+            if (!pointInConnectedModule(ix, iy, x0, y0, x1, y1, radii)) {
+              continue;
+            }
+          } else if (rounded && !inRoundedModule(ix, iy, x0, y0, x1, y1)) {
             continue;
           }
-          const offset = (iy * width + ix) * 4;
-          data[offset] = foreground[0];
-          data[offset + 1] = foreground[1];
-          data[offset + 2] = foreground[2];
-          data[offset + 3] = 255;
+          fillRgb(data, (iy * width + ix) * 4, foreground);
         }
       }
-    }
-  }
+    },
+    (originX, originY) => {
+      const x0 = originX * modulePx;
+      const y0 = originY * modulePx;
+      const extent = FINDER_SIZE * modulePx;
+      for (let py = 0; py < extent; py += 1) {
+        for (let px = 0; px < extent; px += 1) {
+          if (
+            pointInUnifiedFinder(
+              x0 + px,
+              y0 + py,
+              x0,
+              y0,
+              modulePx,
+              style.finderRadius,
+            )
+          ) {
+            fillRgb(data, ((y0 + py) * width + (x0 + px)) * 4, foreground);
+          }
+        }
+      }
+    },
+    style,
+  );
   return { data, width, height: width };
 }
 
@@ -120,47 +224,76 @@ export function rasterizeToPixelSize(
     background?: Rgb;
     moduleStyle?: ModuleStyle;
     cornerStyle?: CornerStyle;
+    finderRadius?: number;
+    hideLogo?: LogoRect | null;
   } = {},
 ): { data: Uint8ClampedArray; width: number; height: number } {
   const quietZone = enforcedQuietZone(quietZoneModules);
   const foreground = options.foreground ?? DEFAULT_RASTER_FOREGROUND;
   const background = options.background ?? DEFAULT_RASTER_BACKGROUND;
-  const moduleStyle = options.moduleStyle ?? "square";
-  const cornerStyle = options.cornerStyle ?? "square";
+  const style: RasterStyle = {
+    moduleStyle: options.moduleStyle ?? "square",
+    cornerStyle: options.cornerStyle ?? "square",
+    finderRadius: options.finderRadius ?? 0.5,
+    hideLogo: options.hideLogo ?? null,
+  };
   const sizeModules = modules.length + quietZone * 2;
   const modulePx = pixelSize / sizeModules;
   const data = new Uint8ClampedArray(pixelSize * pixelSize * 4);
   for (let index = 0; index < pixelSize * pixelSize; index += 1) {
-    const offset = index * 4;
-    data[offset] = background[0];
-    data[offset + 1] = background[1];
-    data[offset + 2] = background[2];
-    data[offset + 3] = 255;
+    fillRgb(data, index * 4, background);
   }
-  for (let y = 0; y < modules.length; y += 1) {
-    for (let x = 0; x < modules[y]!.length; x += 1) {
-      if (!modules[y]![x]) {
-        continue;
-      }
-      const rounded = moduleIsRounded(x, y, modules.length, moduleStyle, cornerStyle);
-      const x0 = Math.round((x + quietZone) * modulePx);
-      const y0 = Math.round((y + quietZone) * modulePx);
-      const x1 = Math.round((x + quietZone + 1) * modulePx);
-      const y1 = Math.round((y + quietZone + 1) * modulePx);
+  paintModules(
+    modules,
+    quietZone,
+    (rounded, mx0, my0, connected, neighbors) => {
+      const x0 = Math.round(mx0 * modulePx);
+      const y0 = Math.round(my0 * modulePx);
+      const x1 = Math.round((mx0 + 1) * modulePx);
+      const y1 = Math.round((my0 + 1) * modulePx);
+      const radii = connected
+        ? connectedRadii(
+            neighbors,
+            Math.min(x1 - x0, y1 - y0) * CONNECTED_MODULE_RADIUS,
+          )
+        : null;
       for (let py = y0; py < y1; py += 1) {
         for (let px = x0; px < x1; px += 1) {
-          if (rounded && !inRoundedModule(px, py, x0, y0, x1, y1)) {
+          if (radii) {
+            if (!pointInConnectedModule(px, py, x0, y0, x1, y1, radii)) {
+              continue;
+            }
+          } else if (rounded && !inRoundedModule(px, py, x0, y0, x1, y1)) {
             continue;
           }
-          const offset = (py * pixelSize + px) * 4;
-          data[offset] = foreground[0];
-          data[offset + 1] = foreground[1];
-          data[offset + 2] = foreground[2];
-          data[offset + 3] = 255;
+          fillRgb(data, (py * pixelSize + px) * 4, foreground);
         }
       }
-    }
-  }
+    },
+    (originX, originY) => {
+      const x0 = Math.round(originX * modulePx);
+      const y0 = Math.round(originY * modulePx);
+      const x1 = Math.round((originX + FINDER_SIZE) * modulePx);
+      const y1 = Math.round((originY + FINDER_SIZE) * modulePx);
+      for (let py = y0; py < y1; py += 1) {
+        for (let px = x0; px < x1; px += 1) {
+          if (
+            pointInUnifiedFinder(
+              px,
+              py,
+              x0,
+              y0,
+              (x1 - x0) / FINDER_SIZE,
+              style.finderRadius,
+            )
+          ) {
+            fillRgb(data, (py * pixelSize + px) * 4, foreground);
+          }
+        }
+      }
+    },
+    style,
+  );
   return { data, width: pixelSize, height: pixelSize };
 }
 
@@ -173,11 +306,7 @@ export function overlayCenterCover(
   const origin = Math.floor((image.width - side) / 2);
   for (let y = 0; y < side; y += 1) {
     for (let x = 0; x < side; x += 1) {
-      const offset = ((origin + y) * image.width + (origin + x)) * 4;
-      image.data[offset] = fill[0];
-      image.data[offset + 1] = fill[1];
-      image.data[offset + 2] = fill[2];
-      image.data[offset + 3] = 255;
+      fillRgb(image.data, ((origin + y) * image.width + (origin + x)) * 4, fill);
     }
   }
 }
@@ -199,6 +328,99 @@ export function overlayCenterRaster(
       image.data[dest + 1] = logo.data[src + 1]!;
       image.data[dest + 2] = logo.data[src + 2]!;
       image.data[dest + 3] = logo.data[src + 3] ?? 255;
+    }
+  }
+}
+
+function scaleRect(
+  rect: { x: number; y: number; width: number; height: number },
+  scale: number,
+): { x: number; y: number; width: number; height: number } {
+  return {
+    x: rect.x * scale,
+    y: rect.y * scale,
+    width: rect.width * scale,
+    height: rect.height * scale,
+  };
+}
+
+export function overlayFittedLogo(
+  image: { data: Uint8ClampedArray; width: number; height: number },
+  logo: { data: Uint8Array; width: number; height: number },
+  layout: LogoLayout,
+  modulePx: number,
+  padFill: Rgb,
+): void {
+  const pad = scaleRect(layout.pad, modulePx);
+  const dest = scaleRect(layout.image, modulePx);
+  const padRadius = layout.padRadius * modulePx;
+  const imageRadius = layout.imageRadius * modulePx;
+
+  const x0 = Math.max(0, Math.floor(pad.x));
+  const y0 = Math.max(0, Math.floor(pad.y));
+  const x1 = Math.min(image.width, Math.ceil(pad.x + pad.width));
+  const y1 = Math.min(image.height, Math.ceil(pad.y + pad.height));
+
+  for (let py = y0; py < y1; py += 1) {
+    for (let px = x0; px < x1; px += 1) {
+      if (
+        pointInRoundedRect(px, py, pad.x, pad.y, pad.width, pad.height, padRadius)
+      ) {
+        fillRgb(image.data, (py * image.width + px) * 4, padFill);
+      }
+    }
+  }
+
+  const ix0 = Math.max(0, Math.floor(dest.x));
+  const iy0 = Math.max(0, Math.floor(dest.y));
+  const ix1 = Math.min(image.width, Math.ceil(dest.x + dest.width));
+  const iy1 = Math.min(image.height, Math.ceil(dest.y + dest.height));
+  for (let py = iy0; py < iy1; py += 1) {
+    for (let px = ix0; px < ix1; px += 1) {
+      if (
+        !pointInRoundedRect(
+          px,
+          py,
+          dest.x,
+          dest.y,
+          dest.width,
+          dest.height,
+          imageRadius,
+        )
+      ) {
+        continue;
+      }
+      const sx = Math.min(
+        logo.width - 1,
+        Math.floor(((px - dest.x) / dest.width) * logo.width),
+      );
+      const sy = Math.min(
+        logo.height - 1,
+        Math.floor(((py - dest.y) / dest.height) * logo.height),
+      );
+      const src = (sy * logo.width + sx) * 4;
+      const destOffset = (py * image.width + px) * 4;
+      const alpha = (logo.data[src + 3] ?? 255) / 255;
+      if (alpha >= 1) {
+        image.data[destOffset] = logo.data[src]!;
+        image.data[destOffset + 1] = logo.data[src + 1]!;
+        image.data[destOffset + 2] = logo.data[src + 2]!;
+        image.data[destOffset + 3] = 255;
+        continue;
+      }
+      if (alpha <= 0) {
+        continue;
+      }
+      image.data[destOffset] = Math.round(
+        logo.data[src]! * alpha + image.data[destOffset]! * (1 - alpha),
+      );
+      image.data[destOffset + 1] = Math.round(
+        logo.data[src + 1]! * alpha + image.data[destOffset + 1]! * (1 - alpha),
+      );
+      image.data[destOffset + 2] = Math.round(
+        logo.data[src + 2]! * alpha + image.data[destOffset + 2]! * (1 - alpha),
+      );
+      image.data[destOffset + 3] = 255;
     }
   }
 }

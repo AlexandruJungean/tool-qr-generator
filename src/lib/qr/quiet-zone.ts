@@ -1,4 +1,6 @@
-export const MIN_QUIET_ZONE_MODULES = 4;
+export const MIN_QUIET_ZONE_MODULES = 0;
+export const RECOMMENDED_QUIET_ZONE_MODULES = 4;
+export const MAX_QUIET_ZONE_MODULES = 16;
 
 export type QuietZoneResult =
   | { ok: true; value: number }
@@ -20,6 +22,15 @@ export function resolveQuietZone(requested: number): QuietZoneResult {
       error: {
         code: "QUIET_ZONE_TOO_SMALL",
         message: `Quiet zone cannot be reduced below ${MIN_QUIET_ZONE_MODULES} modules.`,
+      },
+    };
+  }
+  if (requested > MAX_QUIET_ZONE_MODULES) {
+    return {
+      ok: false,
+      error: {
+        code: "QUIET_ZONE_TOO_LARGE",
+        message: `Quiet zone cannot exceed ${MAX_QUIET_ZONE_MODULES} modules.`,
       },
     };
   }

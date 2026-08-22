@@ -1,6 +1,17 @@
-const PATH_MODULE = /M(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)h1v1h-1z/g;
+const PATH_MODULE = /M(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)h(?:1v1h-1z|0)/g;
 const RECT_MODULE = /<rect x="(-?\d+(?:\.\d+)?)" y="(-?\d+(?:\.\d+)?)" width="1" height="1"/g;
+const FINDER_OUTER = /<rect x="(-?\d+(?:\.\d+)?)" y="(-?\d+(?:\.\d+)?)" width="7" height="7"/g;
 const VIEWBOX = /viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/;
+
+function finderCellIsDark(localX: number, localY: number): boolean {
+  return (
+    localX === 0 ||
+    localY === 0 ||
+    localX === 6 ||
+    localY === 6 ||
+    (localX >= 2 && localX <= 4 && localY >= 2 && localY <= 4)
+  );
+}
 
 export function parseModulesFromRestrictedSvg(svg: string): {
   modules: boolean[][];
@@ -20,6 +31,17 @@ export function parseModulesFromRestrictedSvg(svg: string): {
   }
   for (const match of svg.matchAll(RECT_MODULE)) {
     dark.push({ x: Number(match[1]), y: Number(match[2]) });
+  }
+  for (const match of svg.matchAll(FINDER_OUTER)) {
+    const originX = Number(match[1]);
+    const originY = Number(match[2]);
+    for (let localY = 0; localY < 7; localY += 1) {
+      for (let localX = 0; localX < 7; localX += 1) {
+        if (finderCellIsDark(localX, localY)) {
+          dark.push({ x: originX + localX, y: originY + localY });
+        }
+      }
+    }
   }
 
   if (!sizeModules || dark.length === 0) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CornerStyle, ModuleStyle } from "@/lib/qr/defaults";
 import type { EncodedQr } from "@/lib/qr/encode";
+import { logoHideRect } from "@/lib/qr/logo-layout";
 import { paintLogo, paintQr } from "@/lib/qr/render";
 import type { ProcessedLogo } from "@/lib/images/process";
 import type { GeneratorStatus } from "./useGenerator";
@@ -17,8 +18,10 @@ export function QrPreview({
   background,
   moduleStyle,
   cornerStyle,
+  finderRadius,
   logo,
   logoModules,
+  logoCornerRadius,
 }: {
   encoded: EncodedQr | null;
   status: GeneratorStatus;
@@ -27,8 +30,10 @@ export function QrPreview({
   background: string;
   moduleStyle: ModuleStyle;
   cornerStyle: CornerStyle;
+  finderRadius: number;
   logo: ProcessedLogo | null;
   logoModules: number;
+  logoCornerRadius: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -51,7 +56,19 @@ export function QrPreview({
       background,
       moduleStyle,
       cornerStyle,
+      finderRadius,
       pixelSize: PREVIEW_PIXELS,
+      hideLogo: logoHideRect(
+        logo
+          ? {
+              moduleCount: encoded.moduleCount,
+              quietZoneModules,
+              logoBoxModules: logoModules,
+              imageWidth: logo.width,
+              imageHeight: logo.height,
+            }
+          : null,
+      ),
     });
     if (logo) {
       void paintLogo(
@@ -62,6 +79,10 @@ export function QrPreview({
           quietZoneModules,
           logoModules,
           pixelSize: PREVIEW_PIXELS,
+          background,
+          imageWidth: logo.width,
+          imageHeight: logo.height,
+          cornerRadius: logoCornerRadius,
         },
         () => cancelled,
       );
@@ -73,8 +94,10 @@ export function QrPreview({
     background,
     cornerStyle,
     encoded,
+    finderRadius,
     foreground,
     logo,
+    logoCornerRadius,
     logoModules,
     moduleStyle,
     quietZoneModules,

@@ -76,6 +76,7 @@ describe("restricted SVG output", () => {
       "svg",
       "rect",
       "path",
+      "rect",
       "image",
     ]);
   });
@@ -110,6 +111,58 @@ describe("restricted SVG output", () => {
         },
       }).ok,
     ).toBe(false);
+  });
+
+  it("clips a rounded logo with generated geometry only", () => {
+    const png = encodePng(solidRgba(4, 2));
+    const result = serializeRestrictedSvg({
+      modules,
+      quietZoneModules: 4,
+      foreground: "#181818",
+      background: "#FFFFFF",
+      logo: {
+        pngBytes: png,
+        widthModules: 1,
+        heightModules: 1,
+        imageWidth: 4,
+        imageHeight: 2,
+        cornerRadius: 0.5,
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value).toContain('clip-path="url(#qr-logo-clip)"');
+    expect(elementNames(parseSvg(result.value))).toEqual([
+      "svg",
+      "rect",
+      "path",
+      "rect",
+      "defs",
+      "clipPath",
+      "rect",
+      "image",
+    ]);
+    for (const token of PROHIBITED_SVG_CONTENT) {
+      expect(result.value.toLowerCase()).not.toContain(token);
+    }
+  });
+
+  it("omits the canvas fill when the background is transparent", () => {
+    const result = serializeRestrictedSvg({
+      modules,
+      quietZoneModules: 4,
+      foreground: "#181818",
+      background: "transparent",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value).not.toContain('width="11" height="11" fill=');
+    expect(result.value).not.toContain("url(");
+    expect(elementNames(parseSvg(result.value))).toEqual(["svg", "path"]);
   });
 
   it("cannot introduce prohibited elements or attributes", () => {

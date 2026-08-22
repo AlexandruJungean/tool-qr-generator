@@ -147,10 +147,19 @@ describe("independent decoder recovery", () => {
   });
 
   it("recovers a URL from SVG that embeds a re-encoded logo", () => {
-    const { payload, encoded } = encodeFixture({
+    const serialized = serializePayload({
       type: "url",
       url: "https://example.com/logo",
     });
+    expect(serialized.ok).toBe(true);
+    if (!serialized.ok) {
+      return;
+    }
+    const payload = serialized.value;
+    const encoded = encodeQrPayload(
+      payload,
+      GENERATOR_DEFAULTS.errorCorrectionWithLogo,
+    );
     const svg = serializeRestrictedSvg({
       modules: encoded.modules,
       quietZoneModules: GENERATOR_DEFAULTS.quietZoneModules,

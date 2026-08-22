@@ -15,13 +15,15 @@ screen, print process, material, damage level, or lighting condition.
   vCard 4.0. The exact serializer rules live in
   [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md).
 - Update a large preview as content or style changes.
-- Configure colors, error correction, module/corner style, and a quiet zone of
-  at least four modules.
+- Configure colors (including a transparent background), error correction,
+  module/corner style (rounded modules join neighbors), finder rounding, logo
+  fit and corner rounding, and a quiet zone (default four modules). A center
+  logo omits overlapping data modules.
 - Accept an optional JPEG, PNG, or WebP center logo. Validate the file
   signature, enforce byte/dimension/pixel bounds, then decode and re-encode
   locally. Reject AVIF, SVG, and every other input format.
-- Show deterministic contrast and logo-coverage warnings. These are heuristics,
-  not scan guarantees.
+- Show deterministic contrast, logo-coverage, quiet-zone, and transparent-
+  background warnings. These are heuristics, not scan guarantees.
 - Export PNG and restricted SVG without an account or watermark. SVG may
   contain only generated QR geometry and embedded re-encoded raster data.
 - Keep payloads, logos, previews, and exports in browser memory only.

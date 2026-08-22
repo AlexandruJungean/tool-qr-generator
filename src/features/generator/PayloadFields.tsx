@@ -35,7 +35,7 @@ export function PayloadFields({
           id="payload-url"
           label="URL"
           ref={inputRef as Ref<HTMLInputElement>}
-          type="url"
+          type="text"
           inputMode="url"
           autoComplete="url"
           placeholder="https://example.com"

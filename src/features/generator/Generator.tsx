@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { EXPORT_SIZES } from "@/lib/qr/defaults";
+import { EXPORT_SIZES, isTransparentBackground } from "@/lib/qr/defaults";
 import { CustomizePanel } from "./CustomizePanel";
 import { PayloadFields } from "./PayloadFields";
 import { PayloadTypeSelector } from "./PayloadTypeSelector";
@@ -22,6 +22,8 @@ export function Generator() {
     setModuleStyle,
     cornerStyle,
     setCornerStyle,
+    finderRadius,
+    setFinderRadius,
     quietZoneModules,
     setQuietZone,
     errorCorrection,
@@ -34,6 +36,8 @@ export function Generator() {
     logoError,
     logoSideRatio,
     setLogoSideRatio,
+    logoCornerRadius,
+    setLogoCornerRadius,
     addLogo,
     removeLogo,
     customizeOpen,
@@ -76,7 +80,9 @@ export function Generator() {
         aria-label="Preview"
         aria-busy={status === "editing"}
       >
-        <div className="rounded-lg bg-white p-3">
+        <div
+          className={`rounded-lg p-3 ${isTransparentBackground(background) ? "qr-preview-check" : "bg-white"}`}
+        >
           <QrPreview
             encoded={encoded}
             status={status}
@@ -85,8 +91,10 @@ export function Generator() {
             background={background}
             moduleStyle={moduleStyle}
             cornerStyle={cornerStyle}
+            finderRadius={finderRadius}
             logo={logo}
             logoModules={logoModules}
+            logoCornerRadius={logoCornerRadius}
           />
         </div>
         {warnings.map((warning) => (
@@ -183,6 +191,8 @@ export function Generator() {
           setModuleStyle={setModuleStyle}
           cornerStyle={cornerStyle}
           setCornerStyle={setCornerStyle}
+          finderRadius={finderRadius}
+          setFinderRadius={setFinderRadius}
           quietZoneModules={quietZoneModules}
           setQuietZone={setQuietZone}
           errorCorrection={errorCorrection}
@@ -193,6 +203,8 @@ export function Generator() {
           logoError={logoError}
           logoSideRatio={logoSideRatio}
           setLogoSideRatio={setLogoSideRatio}
+          logoCornerRadius={logoCornerRadius}
+          setLogoCornerRadius={setLogoCornerRadius}
           addLogo={addLogo}
           removeLogo={removeLogo}
         />

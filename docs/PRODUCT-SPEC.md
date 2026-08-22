@@ -20,10 +20,14 @@ camera, app, screen, print, material, damage, or lighting condition.
 1. Generate static QR payloads for URL, Text, Email, Phone, SMS, Wi-Fi, and
    vCard 4.0.
 2. Update a large preview immediately as content or style changes.
-3. Configure foreground/background colors, error correction, dot/corner style,
-   and a quiet zone that cannot be reduced below four modules.
+3. Configure foreground/background colors (including a transparent
+   background), error correction, dot/corner style (rounded modules join
+   neighbors without seam lines), a quiet zone (default four modules),
+   finder-pattern rounding, and logo fit/padding/corner rounding. Center-logo
+   modules are omitted rather than clipped.
 4. Accept an optional JPEG, PNG, or WebP center logo and process it locally.
-5. Show deterministic contrast and logo-coverage warning heuristics.
+5. Show deterministic contrast, logo-coverage, quiet-zone, and transparent-
+   background warning heuristics.
 6. Export PNG and restricted SVG without an account or watermark.
 7. Keep payloads, logos, previews, and exports in browser memory only.
 
@@ -73,8 +77,10 @@ construct payload strings directly.
 
 ## Scan-compatibility guidance
 
-- A quiet zone of at least four modules is mandatory.
-- Contrast and logo-coverage warnings use deterministic documented thresholds.
+- Four quiet-zone modules is the proposed default. Smaller values are allowed
+  and raise a warning heuristic.
+- Contrast, logo-coverage, and transparent-background warnings use
+  deterministic documented thresholds.
 - Warnings are heuristics; they do not prove success or failure.
 - Independent decode tests and representative physical device/print checks are
   release gates, not scan guarantees.

@@ -4,6 +4,8 @@ import { logoModuleSize } from "@/lib/qr/encode";
 import {
   CONTRAST_HEURISTIC,
   LOGO_COVERAGE_HEURISTIC,
+  QUIET_ZONE_HEURISTIC,
+  TRANSPARENT_BACKGROUND_HEURISTIC,
   WARNING_COPY,
   contrastRatio,
   evaluateCompatibilityWarnings,
@@ -81,6 +83,48 @@ describe("compatibility warning heuristics", () => {
         moduleCount,
       }),
     ).toBeGreaterThan(LOGO_COVERAGE_HEURISTIC.warnAbove);
+  });
+
+  it("uses a versioned quiet-zone threshold below four modules", () => {
+    expect(QUIET_ZONE_HEURISTIC.version).toBe(1);
+    expect(
+      evaluateCompatibilityWarnings({
+        foreground: "#181818",
+        background: "#FFFFFF",
+        quietZoneModules: 4,
+      }),
+    ).toEqual([]);
+    expect(
+      evaluateCompatibilityWarnings({
+        foreground: "#181818",
+        background: "#FFFFFF",
+        quietZoneModules: 2,
+      }),
+    ).toEqual([
+      {
+        kind: "quietZone",
+        version: 1,
+        message: WARNING_COPY.quietZone,
+        heuristic: true,
+      },
+    ]);
+  });
+
+  it("warns that a transparent background has no contrast of its own", () => {
+    expect(TRANSPARENT_BACKGROUND_HEURISTIC.version).toBe(1);
+    expect(
+      evaluateCompatibilityWarnings({
+        foreground: "#181818",
+        background: "transparent",
+      }),
+    ).toEqual([
+      {
+        kind: "transparentBackground",
+        version: 1,
+        message: WARNING_COPY.transparentBackground,
+        heuristic: true,
+      },
+    ]);
   });
 
   it("labels warnings as heuristics and never claims scan success or failure", () => {

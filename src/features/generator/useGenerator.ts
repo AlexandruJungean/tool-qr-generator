@@ -6,6 +6,7 @@ import { downloadBlob } from "@/lib/export/download";
 import type { ProcessedLogo } from "@/lib/images/process";
 import {
   GENERATOR_DEFAULTS,
+  clampUnit,
   type CornerStyle,
   type ErrorCorrectionLevel,
   type ExportSize,
@@ -13,7 +14,11 @@ import {
 } from "@/lib/qr/defaults";
 import { encodeQrPayload, logoModuleSize, type EncodedQr } from "@/lib/qr/encode";
 import { createJobGate } from "@/lib/qr/jobs";
-import { MIN_QUIET_ZONE_MODULES, resolveQuietZone } from "@/lib/qr/quiet-zone";
+import { layoutCenterLogo, logoHideRect } from "@/lib/qr/logo-layout";
+import {
+  RECOMMENDED_QUIET_ZONE_MODULES,
+  resolveQuietZone,
+} from "@/lib/qr/quiet-zone";
 import { paintLogo, paintQr } from "@/lib/qr/render";
 import { evaluateCompatibilityWarnings } from "@/lib/qr/warnings";
 import type { PayloadType } from "@/types/payload";
@@ -46,6 +51,9 @@ export function useGenerator() {
   const [cornerStyle, setCornerStyle] = useState<CornerStyle>(
     GENERATOR_DEFAULTS.cornerStyle,
   );
+  const [finderRadius, setFinderRadiusState] = useState<number>(
+    GENERATOR_DEFAULTS.finderRadius,
+  );
   const [quietZoneModules, setQuietZoneModules] = useState<number>(
     GENERATOR_DEFAULTS.quietZoneModules,
   );
@@ -60,6 +68,9 @@ export function useGenerator() {
   const [logoError, setLogoError] = useState<string | null>(null);
   const [logoSideRatio, setLogoSideRatio] = useState<number>(
     GENERATOR_DEFAULTS.logoSideRatio,
+  );
+  const [logoCornerRadius, setLogoCornerRadiusState] = useState<number>(
+    GENERATOR_DEFAULTS.logoCornerRadius,
   );
   const [ecBeforeLogo, setEcBeforeLogo] = useState<ErrorCorrectionLevel>(
     GENERATOR_DEFAULTS.errorCorrection,
@@ -147,10 +158,12 @@ export function useGenerator() {
     background,
     moduleStyle,
     cornerStyle,
+    String(finderRadius),
     String(quietZoneModules),
     String(exportSize),
     logo ? `${logo.width}x${logo.height}:${logo.bytes.byteLength}` : "",
     String(logoSideRatio),
+    String(logoCornerRadius),
   ].join("|");
   const visibleExportNotice =
     exportNotice && exportedKey === currentExportKey ? exportNotice : null;
@@ -169,22 +182,40 @@ export function useGenerator() {
     ? logoModuleSize(encoded.moduleCount, logoSideRatio)
     : 0;
 
-  const warnings = useMemo(
-    () =>
-      evaluateCompatibilityWarnings({
-        foreground,
-        background,
-        logo:
-          logo && encoded
-            ? {
-                widthModules: logoModules,
-                heightModules: logoModules,
-                moduleCount: encoded.moduleCount,
-              }
-            : undefined,
-      }),
-    [background, encoded, foreground, logo, logoModules],
-  );
+  const warnings = useMemo(() => {
+    const layout =
+      logo && encoded
+        ? layoutCenterLogo({
+            moduleCount: encoded.moduleCount,
+            quietZoneModules,
+            logoBoxModules: logoModules,
+            imageWidth: logo.width,
+            imageHeight: logo.height,
+            cornerRadius: logoCornerRadius,
+          })
+        : null;
+    return evaluateCompatibilityWarnings({
+      foreground,
+      background,
+      quietZoneModules,
+      logo:
+        logo && encoded && layout
+          ? {
+              widthModules: layout.pad.width,
+              heightModules: layout.pad.height,
+              moduleCount: encoded.moduleCount,
+            }
+          : undefined,
+    });
+  }, [
+    background,
+    encoded,
+    foreground,
+    logo,
+    logoCornerRadius,
+    logoModules,
+    quietZoneModules,
+  ]);
 
   async function addLogo(file: File): Promise<void> {
     const job = logoJobs.current.next();
@@ -265,6 +296,7 @@ export function useGenerator() {
     setBackground(GENERATOR_DEFAULTS.background);
     setModuleStyle(GENERATOR_DEFAULTS.moduleStyle);
     setCornerStyle(GENERATOR_DEFAULTS.cornerStyle);
+    setFinderRadiusState(GENERATOR_DEFAULTS.finderRadius);
     setQuietZoneModules(GENERATOR_DEFAULTS.quietZoneModules);
     setErrorCorrection(GENERATOR_DEFAULTS.errorCorrection);
     setExportSize(GENERATOR_DEFAULTS.exportSize);
@@ -273,6 +305,7 @@ export function useGenerator() {
     setLogoNotice(null);
     setLogoError(null);
     setLogoSideRatio(GENERATOR_DEFAULTS.logoSideRatio);
+    setLogoCornerRadiusState(GENERATOR_DEFAULTS.logoCornerRadius);
     setEcBeforeLogo(GENERATOR_DEFAULTS.errorCorrection);
     setRaisedEcForLogo(false);
     setCustomizeOpen(false);
@@ -284,9 +317,13 @@ export function useGenerator() {
   }
 
   function setQuietZone(value: number): void {
-    const requested = Number.isFinite(value) ? Math.floor(value) : MIN_QUIET_ZONE_MODULES;
+    const requested = Number.isFinite(value)
+      ? Math.floor(value)
+      : RECOMMENDED_QUIET_ZONE_MODULES;
     const resolved = resolveQuietZone(requested);
-    setQuietZoneModules(resolved.ok ? resolved.value : MIN_QUIET_ZONE_MODULES);
+    setQuietZoneModules(
+      resolved.ok ? resolved.value : RECOMMENDED_QUIET_ZONE_MODULES,
+    );
   }
 
   async function downloadPng(): Promise<void> {
@@ -311,7 +348,19 @@ export function useGenerator() {
       background,
       moduleStyle,
       cornerStyle,
+      finderRadius,
       pixelSize: exportSize,
+      hideLogo: logoHideRect(
+        logo
+          ? {
+              moduleCount: encoded.moduleCount,
+              quietZoneModules,
+              logoBoxModules: logoModules,
+              imageWidth: logo.width,
+              imageHeight: logo.height,
+            }
+          : null,
+      ),
     });
     if (logo) {
       await paintLogo(context, {
@@ -320,6 +369,10 @@ export function useGenerator() {
         quietZoneModules,
         logoModules,
         pixelSize: exportSize,
+        background,
+        imageWidth: logo.width,
+        imageHeight: logo.height,
+        cornerRadius: logoCornerRadius,
       });
     }
     const blob = await new Promise<Blob | null>((resolve) => {
@@ -348,11 +401,15 @@ export function useGenerator() {
       background,
       moduleStyle,
       cornerStyle,
+      finderRadius,
       logo: logo
         ? {
             pngBytes: logo.bytes,
             widthModules: logoModules,
             heightModules: logoModules,
+            imageWidth: logo.width,
+            imageHeight: logo.height,
+            cornerRadius: logoCornerRadius,
           }
         : undefined,
     });
@@ -381,6 +438,10 @@ export function useGenerator() {
     setModuleStyle,
     cornerStyle,
     setCornerStyle,
+    finderRadius,
+    setFinderRadius: (value: number) => {
+      setFinderRadiusState(clampUnit(value, GENERATOR_DEFAULTS.finderRadius));
+    },
     quietZoneModules,
     setQuietZone,
     errorCorrection,
@@ -399,6 +460,12 @@ export function useGenerator() {
           GENERATOR_DEFAULTS.maxLogoSideRatio,
           Math.max(GENERATOR_DEFAULTS.minLogoSideRatio, next),
         ),
+      );
+    },
+    logoCornerRadius,
+    setLogoCornerRadius: (value: number) => {
+      setLogoCornerRadiusState(
+        clampUnit(value, GENERATOR_DEFAULTS.logoCornerRadius),
       );
     },
     addLogo,

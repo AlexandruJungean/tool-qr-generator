@@ -1,5 +1,6 @@
 import { encodePng } from "@/lib/images/png";
 import type { CornerStyle, ModuleStyle } from "@/lib/qr/defaults";
+import type { LogoRect } from "@/lib/qr/logo-layout";
 import {
   rasterizeModules,
   type Rgb,
@@ -15,6 +16,8 @@ export function exportPngFromModules(
     background?: Rgb;
     moduleStyle?: ModuleStyle;
     cornerStyle?: CornerStyle;
+    finderRadius?: number;
+    hideLogo?: LogoRect | null;
   } = {},
 ): Uint8Array {
   const image = rasterizeModules(modules, quietZoneModules, options);

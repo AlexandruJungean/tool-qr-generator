@@ -78,11 +78,13 @@ export function TermsRo() {
           Serviciul este un generator static de QR, local în browser. Poate
           codifica URL (doar http și https), text simplu, e-mail (RFC 6068
           mailto), telefon (RFC 3966 tel), SMS (RFC 5724 sms), Wi-Fi
-          (dialectul documentat ZXing WIFI) și vCard 4.0. Poți seta culori,
-          corecție de erori, stilul modulelor și colțurilor, o zonă de
-          liniște de cel puțin patru module și un logo central opțional
-          JPEG, PNG sau WebP. Poți exporta PNG și un SVG restricționat,
-          fără cont și fără filigran.
+          (dialectul documentat ZXing WIFI) și vCard 4.0.           Poți seta culori, un fundal transparent, corecție de erori, stilul
+          modulelor și colțurilor (modulele rotunjite se unesc cu vecinii),
+          o zonă de liniște (patru module este implicitul propus), rotunjirea
+          pătratelor din colțuri și un logo central opțional JPEG, PNG sau
+          WebP. Modulele de date de sub
+          logo sunt omise, nu tăiate. Poți exporta PNG și un SVG
+          restricționat, fără cont și fără filigran.
         </p>
         <p>
           Serviciul este un serviciu al societății informaționale, oferit
@@ -215,17 +217,18 @@ export function TermsRo() {
           de deteriorare sau condiție de iluminare.
         </p>
         <p>
-          Mesajele de contrast și de acoperire a logo-ului sunt euristici
-          versionate. Ele nu dovedesc succesul sau eșecul. Testele
+          Mesajele de contrast, de acoperire a logo-ului și de fundal
+          transparent sunt euristici versionate. Ele nu dovedesc succesul
+          sau eșecul. Testele
           independente de decodare și verificările fizice reprezentative pe
           dispozitiv sau tipar, atunci când sunt înregistrate, sunt porți de
           lansare. Nu sunt o garanție că acel cod se va scana pentru un
           terț.
         </p>
         <p>
-          O zonă de liniște de cel puțin patru module este obligatorie în
-          produs. Regula reduce o clasă cunoscută de eșecuri. Nu este o
-          garanție de scanare.
+          Patru module de zonă de liniște este implicitul propus. Poți să o
+          reduci; sub patru apare un avertisment. Avertismentul este o
+          euristică. Nu este o garanție de scanare.
         </p>
       </Article>
 

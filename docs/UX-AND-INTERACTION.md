@@ -42,9 +42,14 @@ collapsed. Switching types clears incompatible sensitive fields and invalidates
 stale preview/export state.
 
 **Customize** is closed initially and contains foreground/background colors,
-module and corner styles, and raster logo add/remove. Expert error-correction
-and quiet-zone controls are secondary. Quiet zone cannot go below four
-modules. Contrast/logo warnings remain visible heuristics.
+an optional transparent background, module and corner styles, finder
+rounding, quiet zone, and raster logo add/remove with size and corner
+rounding. Rounded modules join adjacent neighbors without visible seam
+lines. A center logo omits overlapping data modules instead of clipping
+them. Expert error-correction stays secondary. Four quiet-zone modules is the
+proposed default; smaller values are allowed and raise a warning heuristic.
+Contrast/logo/quiet-zone/transparent-background warnings remain visible
+heuristics.
 
 ## States
 

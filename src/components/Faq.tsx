@@ -17,7 +17,7 @@ const ITEMS = [
   {
     question: "What do the warnings mean?",
     answer:
-      "Contrast and logo-coverage messages are versioned heuristics. They do not prove that a code will or will not scan.",
+      "Contrast, logo-coverage, small quiet-zone, and transparent-background messages are versioned heuristics. They do not prove that a code will or will not scan.",
   },
   {
     question: "Will the code scan on every phone or print?",

@@ -1,5 +1,26 @@
-import type { CornerStyle, ModuleStyle } from "./defaults";
-import { enforcedQuietZone, isFinderModule } from "./raster";
+import {
+  isTransparentBackground,
+  type CornerStyle,
+  type ModuleStyle,
+} from "./defaults";
+import {
+  CONNECTED_MODULE_RADIUS,
+  MODULE_SEAM_OVERLAP,
+  connectedRadii,
+  expandModuleRect,
+  moduleHiddenByLogo,
+  neighborsOf,
+  radiiArray,
+} from "./connected-modules";
+import {
+  FINDER_SIZE,
+  finderOrigins,
+  isFinderModule,
+  roundedRectRadius,
+  usesUnifiedFinders,
+} from "./finders";
+import { layoutCenterLogo, type LogoRect } from "./logo-layout";
+import { enforcedQuietZone } from "./raster";
 
 export type RenderQrInput = {
   modules: readonly (readonly boolean[])[];
@@ -8,8 +29,68 @@ export type RenderQrInput = {
   background: string;
   moduleStyle: ModuleStyle;
   cornerStyle: CornerStyle;
+  finderRadius?: number;
   pixelSize: number;
+  hideLogo?: LogoRect | null;
 };
+
+function fillRoundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  radius: number,
+  fill: string,
+): void {
+  context.fillStyle = fill;
+  if (radius > 0 && typeof context.roundRect === "function") {
+    context.beginPath();
+    context.roundRect(x, y, size, size, radius);
+    context.fill();
+    return;
+  }
+  context.fillRect(x, y, size, size);
+}
+
+function paintUnifiedFinder(
+  context: CanvasRenderingContext2D,
+  originX: number,
+  originY: number,
+  modulePx: number,
+  foreground: string,
+  tightness: number,
+): void {
+  const outer = FINDER_SIZE * modulePx;
+  const inner = 5 * modulePx;
+  const center = 3 * modulePx;
+  fillRoundedRect(
+    context,
+    originX,
+    originY,
+    outer,
+    roundedRectRadius(outer, tightness),
+    foreground,
+  );
+  context.save();
+  context.globalCompositeOperation = "destination-out";
+  fillRoundedRect(
+    context,
+    originX + modulePx,
+    originY + modulePx,
+    inner,
+    roundedRectRadius(inner, tightness),
+    "#000000",
+  );
+  context.restore();
+  fillRoundedRect(
+    context,
+    originX + 2 * modulePx,
+    originY + 2 * modulePx,
+    center,
+    roundedRectRadius(center, tightness),
+    foreground,
+  );
+}
 
 export function paintQr(
   context: CanvasRenderingContext2D,
@@ -19,29 +100,91 @@ export function paintQr(
   const quietZoneModules = enforcedQuietZone(input.quietZoneModules);
   const sizeModules = count + quietZoneModules * 2;
   const modulePx = input.pixelSize / sizeModules;
-  context.fillStyle = input.background;
-  context.fillRect(0, 0, input.pixelSize, input.pixelSize);
+  const unified = usesUnifiedFinders(count, input.cornerStyle);
+  const finderRadius = input.finderRadius ?? 0.5;
+  context.clearRect(0, 0, input.pixelSize, input.pixelSize);
+  if (!isTransparentBackground(input.background)) {
+    context.fillStyle = input.background;
+    context.fillRect(0, 0, input.pixelSize, input.pixelSize);
+  }
 
+  const overlapPx = Math.max(1, modulePx * MODULE_SEAM_OVERLAP);
+  context.fillStyle = input.foreground;
+  context.beginPath();
   for (let y = 0; y < count; y += 1) {
     const row = input.modules[y]!;
     for (let x = 0; x < count; x += 1) {
       if (!row[x]) {
         continue;
       }
-      const px = (x + quietZoneModules) * modulePx;
-      const py = (y + quietZoneModules) * modulePx;
-      const rounded = isFinderModule(x, y, count)
+      if (unified && isFinderModule(x, y, count)) {
+        continue;
+      }
+      if (
+        moduleHiddenByLogo(
+          x,
+          y,
+          count,
+          quietZoneModules,
+          input.hideLogo ?? null,
+        )
+      ) {
+        continue;
+      }
+      const neighbors = neighborsOf(
+        input.modules,
+        x,
+        y,
+        quietZoneModules,
+        input.hideLogo ?? null,
+      );
+      const box = expandModuleRect(
+        (x + quietZoneModules) * modulePx,
+        (y + quietZoneModules) * modulePx,
+        modulePx,
+        neighbors,
+        overlapPx,
+      );
+      const finder = isFinderModule(x, y, count);
+      const connected = !finder && input.moduleStyle === "rounded";
+      const rounded = finder
         ? input.cornerStyle === "rounded"
         : input.moduleStyle === "rounded";
-      context.fillStyle = input.foreground;
-      if (rounded && typeof context.roundRect === "function") {
-        const radius = modulePx * 0.35;
-        context.beginPath();
-        context.roundRect(px, py, modulePx, modulePx, radius);
-        context.fill();
+      if (connected && typeof context.roundRect === "function") {
+        context.roundRect(
+          box.x,
+          box.y,
+          box.width,
+          box.height,
+          radiiArray(
+            connectedRadii(neighbors, modulePx * CONNECTED_MODULE_RADIUS),
+          ),
+        );
+      } else if (rounded && typeof context.roundRect === "function") {
+        context.roundRect(
+          box.x,
+          box.y,
+          box.width,
+          box.height,
+          modulePx * 0.35,
+        );
       } else {
-        context.fillRect(px, py, modulePx, modulePx);
+        context.rect(box.x, box.y, box.width, box.height);
       }
+    }
+  }
+  context.fill();
+
+  if (unified) {
+    for (const origin of finderOrigins(count)) {
+      paintUnifiedFinder(
+        context,
+        (origin.x + quietZoneModules) * modulePx,
+        (origin.y + quietZoneModules) * modulePx,
+        modulePx,
+        input.foreground,
+        finderRadius,
+      );
     }
   }
 }
@@ -54,6 +197,11 @@ export async function paintLogo(
     quietZoneModules: number;
     logoModules: number;
     pixelSize: number;
+    background: string;
+    imageWidth: number;
+    imageHeight: number;
+    cornerRadius?: number;
+    padModules?: number;
   },
   isCancelled?: () => boolean,
 ): Promise<void> {
@@ -67,11 +215,46 @@ export async function paintLogo(
     const quietZoneModules = enforcedQuietZone(input.quietZoneModules);
     const sizeModules = input.moduleCount + quietZoneModules * 2;
     const modulePx = input.pixelSize / sizeModules;
-    const width = input.logoModules * modulePx;
-    const x =
-      (quietZoneModules + (input.moduleCount - input.logoModules) / 2) *
-      modulePx;
-    context.drawImage(bitmap, x, x, width, width);
+    const layout = layoutCenterLogo({
+      moduleCount: input.moduleCount,
+      quietZoneModules,
+      logoBoxModules: input.logoModules,
+      imageWidth: input.imageWidth,
+      imageHeight: input.imageHeight,
+      padModules: input.padModules,
+      cornerRadius: input.cornerRadius,
+    });
+
+    const padX = layout.pad.x * modulePx;
+    const padY = layout.pad.y * modulePx;
+    const padW = layout.pad.width * modulePx;
+    const padH = layout.pad.height * modulePx;
+    const imageX = layout.image.x * modulePx;
+    const imageY = layout.image.y * modulePx;
+    const imageW = layout.image.width * modulePx;
+    const imageH = layout.image.height * modulePx;
+    const padRadius = layout.padRadius * modulePx;
+    const imageRadius = layout.imageRadius * modulePx;
+
+    if (!isTransparentBackground(input.background)) {
+      context.fillStyle = input.background;
+      if (padRadius > 0 && typeof context.roundRect === "function") {
+        context.beginPath();
+        context.roundRect(padX, padY, padW, padH, padRadius);
+        context.fill();
+      } else {
+        context.fillRect(padX, padY, padW, padH);
+      }
+    }
+
+    context.save();
+    if (imageRadius > 0 && typeof context.roundRect === "function") {
+      context.beginPath();
+      context.roundRect(imageX, imageY, imageW, imageH, imageRadius);
+      context.clip();
+    }
+    context.drawImage(bitmap, imageX, imageY, imageW, imageH);
+    context.restore();
   } finally {
     bitmap.close();
   }

@@ -39,11 +39,11 @@ bidi/control characters where relevant.
 
 ## Warning and scan-compatibility matrix
 
-- A quiet zone below four modules is impossible in models, controls, previews,
-  and exports.
-- Contrast and logo-coverage warning thresholds are deterministic, boundary
-  tested, and versioned with their fixtures. Copy never claims certain success
-  or failure.
+- A quiet zone below four modules is allowed and raises a versioned warning
+  heuristic in models, controls, previews, and exports.
+- Contrast, logo-coverage, and transparent-background warning thresholds are
+  deterministic, boundary tested, and versioned with their fixtures. Copy
+  never claims certain success or failure.
 - An independent decoder—not the encoder under test—recovers representative
   payloads for every type from PNG and SVG.
 - Representative physical phones and print outputs pass the documented manual

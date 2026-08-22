@@ -1,13 +1,23 @@
 import type { CornerStyle, ModuleStyle } from "@/lib/qr/defaults";
+import {
+  GENERATOR_DEFAULTS,
+  isTransparentBackground,
+} from "@/lib/qr/defaults";
 import { createQrGeometry, type QrGeometry } from "@/lib/qr/geometry";
+import { layoutCenterLogo } from "@/lib/qr/logo-layout";
 import { parseHexColor } from "@/lib/qr/warnings";
 
 export const SVG_XMLNS = "http://www.w3.org/2000/svg";
+export const SVG_LOGO_CLIP_ID = "qr-logo-clip";
 
 export type RestrictedLogo = {
   pngBytes: Uint8Array;
   widthModules: number;
   heightModules: number;
+  imageWidth?: number;
+  imageHeight?: number;
+  cornerRadius?: number;
+  padModules?: number;
 };
 
 export type RestrictedSvgInput = {
@@ -17,7 +27,24 @@ export type RestrictedSvgInput = {
   background: string;
   moduleStyle?: ModuleStyle;
   cornerStyle?: CornerStyle;
+  finderRadius?: number;
   logo?: RestrictedLogo;
+};
+
+export type RestrictedSvgLogo = {
+  dataUrl: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius: number;
+  pad: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+  };
 };
 
 export type RestrictedSvgModel = {
@@ -26,13 +53,8 @@ export type RestrictedSvgModel = {
   background: string;
   moduleStyle: ModuleStyle;
   cornerStyle: CornerStyle;
-  logo?: {
-    dataUrl: string;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
+  finderRadius: number;
+  logo?: RestrictedSvgLogo;
 };
 
 export type SvgModelResult =
@@ -84,7 +106,9 @@ export function createRestrictedSvgModel(input: RestrictedSvgInput): SvgModelRes
   }
 
   const foreground = normalizeHexColor(input.foreground);
-  const background = normalizeHexColor(input.background);
+  const background = isTransparentBackground(input.background)
+    ? "none"
+    : normalizeHexColor(input.background);
   if (!foreground || !background) {
     return fail("INVALID_COLOR", "Colors must be #RGB or #RRGGBB.");
   }
@@ -107,16 +131,29 @@ export function createRestrictedSvgModel(input: RestrictedSvgInput): SvgModelRes
     if (!PNG_DATA_URL.test(dataUrl)) {
       return fail("INVALID_LOGO_DATA", "Logo data URL is not a PNG data URL.");
     }
+    const layout = layoutCenterLogo({
+      moduleCount: geometry.value.moduleCount,
+      quietZoneModules: geometry.value.quietZoneModules,
+      logoBoxModules: Math.max(input.logo.widthModules, input.logo.heightModules),
+      imageWidth: input.logo.imageWidth ?? input.logo.widthModules,
+      imageHeight: input.logo.imageHeight ?? input.logo.heightModules,
+      padModules: input.logo.padModules,
+      cornerRadius: input.logo.cornerRadius,
+    });
     logo = {
       dataUrl,
-      x:
-        geometry.value.quietZoneModules +
-        (geometry.value.moduleCount - input.logo.widthModules) / 2,
-      y:
-        geometry.value.quietZoneModules +
-        (geometry.value.moduleCount - input.logo.heightModules) / 2,
-      width: input.logo.widthModules,
-      height: input.logo.heightModules,
+      x: layout.image.x,
+      y: layout.image.y,
+      width: layout.image.width,
+      height: layout.image.height,
+      radius: layout.imageRadius,
+      pad: {
+        x: layout.pad.x,
+        y: layout.pad.y,
+        width: layout.pad.width,
+        height: layout.pad.height,
+        radius: layout.padRadius,
+      },
     };
   }
 
@@ -128,6 +165,7 @@ export function createRestrictedSvgModel(input: RestrictedSvgInput): SvgModelRes
       background,
       moduleStyle: input.moduleStyle ?? "square",
       cornerStyle: input.cornerStyle ?? "square",
+      finderRadius: input.finderRadius ?? GENERATOR_DEFAULTS.finderRadius,
       logo,
     },
   };

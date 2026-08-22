@@ -1,13 +1,19 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ERROR_CORRECTION_LEVELS,
   GENERATOR_DEFAULTS,
+  TRANSPARENT_BACKGROUND,
+  isTransparentBackground,
   type CornerStyle,
   type ErrorCorrectionLevel,
   type ModuleStyle,
 } from "@/lib/qr/defaults";
 import type { ProcessedLogo } from "@/lib/images/process";
-import { MIN_QUIET_ZONE_MODULES } from "@/lib/qr/quiet-zone";
+import {
+  MAX_QUIET_ZONE_MODULES,
+  MIN_QUIET_ZONE_MODULES,
+  RECOMMENDED_QUIET_ZONE_MODULES,
+} from "@/lib/qr/quiet-zone";
 import { normalizeHexColor } from "@/lib/export/svg-model";
 
 export function CustomizePanel({
@@ -21,6 +27,8 @@ export function CustomizePanel({
   setModuleStyle,
   cornerStyle,
   setCornerStyle,
+  finderRadius,
+  setFinderRadius,
   quietZoneModules,
   setQuietZone,
   errorCorrection,
@@ -31,6 +39,8 @@ export function CustomizePanel({
   logoError,
   logoSideRatio,
   setLogoSideRatio,
+  logoCornerRadius,
+  setLogoCornerRadius,
   addLogo,
   removeLogo,
 }: {
@@ -44,6 +54,8 @@ export function CustomizePanel({
   setModuleStyle: (value: ModuleStyle) => void;
   cornerStyle: CornerStyle;
   setCornerStyle: (value: CornerStyle) => void;
+  finderRadius: number;
+  setFinderRadius: (value: number) => void;
   quietZoneModules: number;
   setQuietZone: (value: number) => void;
   errorCorrection: ErrorCorrectionLevel;
@@ -54,6 +66,8 @@ export function CustomizePanel({
   logoError: string | null;
   logoSideRatio: number;
   setLogoSideRatio: (value: number) => void;
+  logoCornerRadius: number;
+  setLogoCornerRadius: (value: number) => void;
   addLogo: (file: File) => Promise<void>;
   removeLogo: () => void;
 }) {
@@ -76,12 +90,7 @@ export function CustomizePanel({
             value={foreground}
             onChange={setForeground}
           />
-          <ColorField
-            id="qr-background"
-            label="Background"
-            value={background}
-            onChange={setBackground}
-          />
+          <BackgroundField value={background} onChange={setBackground} />
         </div>
         <fieldset>
           <legend className="text-sm font-semibold">Module style</legend>
@@ -98,6 +107,9 @@ export function CustomizePanel({
               </label>
             ))}
           </div>
+          <p className="mt-2 text-xs text-text-muted">
+            Rounded modules join neighboring dots into one continuous shape.
+          </p>
         </fieldset>
         <fieldset>
           <legend className="text-sm font-semibold">Corner style</legend>
@@ -115,6 +127,37 @@ export function CustomizePanel({
             ))}
           </div>
         </fieldset>
+        {cornerStyle === "rounded" ? (
+          <SliderField
+            id="qr-finder-radius"
+            label="Finder rounding"
+            hint="Rounds the three corner finder patterns as whole shapes."
+            min={0}
+            max={1}
+            step={0.05}
+            value={finderRadius}
+            onChange={setFinderRadius}
+          />
+        ) : null}
+        <div>
+          <label htmlFor="qr-quiet-zone" className="text-sm font-semibold">
+            Quiet zone (modules)
+          </label>
+          <input
+            id="qr-quiet-zone"
+            type="number"
+            min={MIN_QUIET_ZONE_MODULES}
+            max={MAX_QUIET_ZONE_MODULES}
+            aria-describedby="qr-quiet-zone-hint"
+            className="mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
+            value={quietZoneModules}
+            onChange={(event) => setQuietZone(Number(event.target.value))}
+          />
+          <p id="qr-quiet-zone-hint" className="mt-1 text-xs text-text-muted">
+            Default is {RECOMMENDED_QUIET_ZONE_MODULES} modules. Smaller margins
+            can make scanning harder.
+          </p>
+        </div>
         <div>
           <label htmlFor="qr-logo" className="text-sm font-semibold">
             Center logo
@@ -176,6 +219,16 @@ export function CustomizePanel({
                   Larger logos can trigger the coverage heuristic.
                 </p>
               </div>
+              <SliderField
+                id="qr-logo-radius"
+                label="Logo corner rounding"
+                hint="The logo keeps its aspect ratio. Modules under the pad are omitted so they are not cut in half."
+                min={0}
+                max={1}
+                step={0.05}
+                value={logoCornerRadius}
+                onChange={setLogoCornerRadius}
+              />
             </div>
           ) : null}
           {logoNotice ? (
@@ -215,27 +268,104 @@ export function CustomizePanel({
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="qr-quiet-zone" className="text-sm font-semibold">
-                Quiet zone (modules)
-              </label>
-              <input
-                id="qr-quiet-zone"
-                type="number"
-                min={MIN_QUIET_ZONE_MODULES}
-                aria-describedby="qr-quiet-zone-hint"
-                className="mt-1 w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
-                value={quietZoneModules}
-                onChange={(event) => setQuietZone(Number(event.target.value))}
-              />
-              <p id="qr-quiet-zone-hint" className="mt-1 text-xs text-text-muted">
-                Cannot be reduced below {MIN_QUIET_ZONE_MODULES} modules.
-              </p>
-            </div>
           </div>
         </details>
       </div>
     </details>
+  );
+}
+
+function SliderField({
+  id,
+  label,
+  hint,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-describedby={`${id}-hint`}
+        className="mt-1 w-full"
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+      <p id={`${id}-hint`} className="mt-1 text-xs text-text-muted">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
+function BackgroundField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const lastOpaque = useRef(
+    isTransparentBackground(value)
+      ? GENERATOR_DEFAULTS.background
+      : value,
+  );
+  if (!isTransparentBackground(value)) {
+    lastOpaque.current = value;
+  }
+  const transparent = isTransparentBackground(value);
+
+  return (
+    <div>
+      <ColorField
+        id="qr-background"
+        label="Background"
+        value={transparent ? lastOpaque.current : value}
+        onChange={onChange}
+        disabled={transparent}
+      />
+      <label className="mt-2 flex items-center gap-2 text-sm">
+        <input
+          id="qr-background-transparent"
+          type="checkbox"
+          checked={transparent}
+          onChange={(event) =>
+            onChange(
+              event.target.checked
+                ? TRANSPARENT_BACKGROUND
+                : lastOpaque.current,
+            )
+          }
+        />
+        Transparent background
+      </label>
+      <p className="mt-1 text-xs text-text-muted">
+        PNG and SVG keep an alpha channel. Scanning depends on the surface
+        behind the code.
+      </p>
+    </div>
   );
 }
 
@@ -244,11 +374,13 @@ function ColorField({
   label,
   value,
   onChange,
+  disabled = false,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
 }) {
   const [draft, setDraft] = useState(value);
   const [seenValue, setSeenValue] = useState(value);
@@ -267,7 +399,8 @@ function ColorField({
         <input
           id={id}
           type="color"
-          className="h-10 w-12 rounded-md border border-white/10 bg-transparent"
+          disabled={disabled}
+          className="h-10 w-12 rounded-md border border-white/10 bg-transparent disabled:opacity-50"
           value={normalizeHexColor(value) ?? "#000000"}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -276,7 +409,8 @@ function ColorField({
           aria-label={`${label} hex`}
           aria-invalid={Boolean(draft) && !valid}
           aria-describedby={!valid ? `${id}-hex-error` : undefined}
-          className="w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm"
+          disabled={disabled}
+          className="w-full rounded-md border border-white/10 bg-background-deep px-3 py-2 text-sm disabled:opacity-50"
           value={draft}
           spellCheck={false}
           autoComplete="off"
