@@ -309,8 +309,9 @@ function SliderField({
         aria-valuemax={max}
         aria-valuenow={value}
         aria-describedby={`${id}-hint`}
-        className="mt-1 w-full"
+        className="mt-1 w-full touch-none"
         value={value}
+        onPointerDown={(event) => event.stopPropagation()}
         onChange={(event) => onChange(Number(event.target.value))}
       />
       <p id={`${id}-hint`} className="mt-1 text-xs text-text-muted">
