@@ -29,10 +29,17 @@ const cases: Array<{
   },
   {
     type: "Email",
-    input: { type: "email", to: "user@example.com" },
+    input: {
+      type: "email",
+      to: "user@example.com",
+      subject: "Hello",
+      body: "Hi there",
+    },
     fill: async (page) => {
       await page.getByRole("radio", { name: "Email" }).click();
       await page.locator("#payload-email-to").fill("user@example.com");
+      await page.locator("#payload-email-subject").fill("Hello");
+      await page.locator("#payload-email-body").fill("Hi there");
     },
   },
   {
@@ -45,10 +52,15 @@ const cases: Array<{
   },
   {
     type: "SMS",
-    input: { type: "sms", recipients: "+14155550100" },
+    input: {
+      type: "sms",
+      recipients: "+14155550100",
+      body: "Hello from SMS",
+    },
     fill: async (page) => {
       await page.getByRole("radio", { name: "SMS" }).click();
       await page.locator("#payload-sms").fill("+14155550100");
+      await page.locator("#payload-sms-body").fill("Hello from SMS");
     },
   },
   {
@@ -58,19 +70,32 @@ const cases: Array<{
       ssid: "CafeNet",
       authentication: "WPA",
       password: "secret-pass",
+      hidden: true,
     },
     fill: async (page) => {
       await page.getByRole("radio", { name: "Wi-Fi" }).click();
       await page.locator("#payload-wifi-ssid").fill("CafeNet");
       await page.locator("#payload-wifi-password").fill("secret-pass");
+      await page.locator("summary", { hasText: "Optional Wi-Fi fields" }).click();
+      await page.getByLabel("Hidden network").check();
     },
   },
   {
     type: "vCard",
-    input: { type: "vcard", formattedName: "Jane Doe" },
+    input: {
+      type: "vcard",
+      formattedName: "Jane Doe",
+      organization: "Acme",
+      telephone: "+14155550100",
+      email: "jane@example.com",
+    },
     fill: async (page) => {
       await page.getByRole("radio", { name: "vCard" }).click();
       await page.locator("#payload-vcard-fn").fill("Jane Doe");
+      await page.locator("summary", { hasText: "Optional vCard fields" }).click();
+      await page.locator("#payload-vcard-org").fill("Acme");
+      await page.locator("#payload-vcard-tel").fill("+14155550100");
+      await page.locator("#payload-vcard-email").fill("jane@example.com");
     },
   },
 ];
