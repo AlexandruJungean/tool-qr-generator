@@ -73,7 +73,7 @@ export function CustomizePanel({
 }) {
   return (
     <details
-      className="rounded-lg bg-white/[0.03] p-4"
+      className="rounded-lg bg-white/[0.03] p-3"
       open={open}
       onToggle={(event) =>
         onOpenChange((event.currentTarget as HTMLDetailsElement).open)
@@ -82,8 +82,8 @@ export function CustomizePanel({
       <summary className="cursor-pointer font-display text-base font-semibold">
         Customize
       </summary>
-      <div className="mt-4 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="mt-3 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
           <ColorField
             id="qr-foreground"
             label="Foreground"
@@ -107,8 +107,8 @@ export function CustomizePanel({
               </label>
             ))}
           </div>
-          <p className="mt-2 text-xs text-text-muted">
-            Rounded modules join neighboring dots into one continuous shape.
+          <p className="mt-1 text-xs text-text-muted">
+            Rounded dots join neighbors into one shape.
           </p>
         </fieldset>
         <fieldset>
@@ -131,7 +131,7 @@ export function CustomizePanel({
           <SliderField
             id="qr-finder-radius"
             label="Finder rounding"
-            hint="Rounds the three corner finder patterns as whole shapes."
+            hint="Rounds the three finder patterns."
             min={0}
             max={1}
             step={0.05}
@@ -154,8 +154,7 @@ export function CustomizePanel({
             onChange={(event) => setQuietZone(Number(event.target.value))}
           />
           <p id="qr-quiet-zone-hint" className="mt-1 text-xs text-text-muted">
-            Default is {RECOMMENDED_QUIET_ZONE_MODULES} modules. Smaller margins
-            can make scanning harder.
+            Default {RECOMMENDED_QUIET_ZONE_MODULES}. Smaller margins scan worse.
           </p>
         </div>
         <div>
@@ -163,12 +162,11 @@ export function CustomizePanel({
             Center logo
           </label>
           <p className="mt-1 text-xs text-text-muted">
-            JPEG, PNG, or WebP only. The file is checked and re-encoded in this
-            browser. It is not uploaded.
+            JPEG, PNG, or WebP. Stays in this browser.
           </p>
           <input
             id="qr-logo"
-            className="mt-2 block w-full text-sm"
+            className="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:text-text"
             type="file"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             disabled={logoBusy}
@@ -216,13 +214,13 @@ export function CustomizePanel({
                   }
                 />
                 <p className="mt-1 text-xs text-text-muted">
-                  Larger logos can trigger the coverage heuristic.
+                  Large logos can warn about coverage.
                 </p>
               </div>
               <SliderField
                 id="qr-logo-radius"
                 label="Logo corner rounding"
-                hint="The logo keeps its aspect ratio. Modules under the pad are omitted so they are not cut in half."
+                hint="Keeps aspect ratio. Modules under the pad are omitted."
                 min={0}
                 max={1}
                 step={0.05}
@@ -363,8 +361,7 @@ function BackgroundField({
         Transparent background
       </label>
       <p className="mt-1 text-xs text-text-muted">
-        PNG and SVG keep an alpha channel. Scanning depends on the surface
-        behind the code.
+        PNG/SVG keep alpha. Scanning depends on the surface behind.
       </p>
     </div>
   );

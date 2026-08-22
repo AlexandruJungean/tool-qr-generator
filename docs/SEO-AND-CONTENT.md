@@ -27,14 +27,14 @@ Avoid duplicating portfolio case-study copy on the tool.
 - No invented usage statistics, reviews, performance numbers, or competitor claims.
 - No “secure”, “private”, “encrypted”, “unlimited”, or “zero knowledge” claim without
   a precise definition and test evidence.
-- Tool pages solve the query first; supporting copy follows the functional UI.
+- The homepage is the working generator only. Do not add About, FAQ, or
+  marketing copy above or below the tool. Policy text lives on legal routes.
 - Cross-link to `alexjungean.com` through the required footer and, when useful, a
   clearly labeled suite/about link.
 
 ## Tool-first content hierarchy
 
 The URL input, live preview, and primary export action occupy the first
-viewport. Explanatory content follows. Future payload-type pages may be
-indexed only when they open the same working generator preselected for that
-type; template-only pages are prohibited. No metadata may include payload or
-logo data.
+viewport. Future payload-type pages may be indexed only when they open the
+same working generator preselected for that type; template-only pages are
+prohibited. No metadata may include payload or logo data.

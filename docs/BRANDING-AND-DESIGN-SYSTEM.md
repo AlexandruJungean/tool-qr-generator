@@ -41,8 +41,8 @@ focus behavior must still be recognizably aligned with the portfolio.
   inside the code itself.
 
 Desktop uses input left / preview right; mobile uses input, preview, then a
-visible export action. **Customize** opens in-place or as an accessible mobile
-sheet without hiding the preview.
+visible export action. **Customize** opens beside or under the preview without
+hiding it. The homepage is a tool surface, not an article.
 
 ## Voice
 

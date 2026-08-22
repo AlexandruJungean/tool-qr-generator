@@ -84,6 +84,11 @@ h3,
   }
 }
 
+.customize-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
 .qr-preview-check {
   background-color: #f4f4f4;
   background-image:

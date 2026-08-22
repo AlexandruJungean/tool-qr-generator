@@ -1,17 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("supporting content", () => {
-  test("shows the FAQ after the generator", async ({ page }) => {
+  test("keeps the homepage on the generator", async ({ page }) => {
     await page.goto("/");
-    const faq = page.getByRole("heading", { name: "Questions" });
-    await expect(faq).toBeVisible();
     await expect(page.locator("#payload-url")).toBeVisible();
-    const faqBox = await faq.boundingBox();
-    const inputBox = await page.locator("#payload-url").boundingBox();
-    expect(faqBox && inputBox && faqBox.y > inputBox.y).toBe(true);
-    const questions = page.getByRole("region", { name: "Questions" });
-    await questions.getByText("Does my content leave this browser?").click();
-    await expect(questions.getByText(/stay in browser memory/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "QR Generator" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Questions" })).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "About this generator" }),
+    ).toHaveCount(0);
   });
 
   test("serves llms.txt without third-party hosts", async ({ page }) => {

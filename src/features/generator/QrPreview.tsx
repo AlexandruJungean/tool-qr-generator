@@ -8,7 +8,7 @@ import { paintLogo, paintQr } from "@/lib/qr/render";
 import type { ProcessedLogo } from "@/lib/images/process";
 import type { GeneratorStatus } from "./useGenerator";
 
-const PREVIEW_PIXELS = 360;
+const PREVIEW_PIXELS = 512;
 
 export function QrPreview({
   encoded,
@@ -121,7 +121,7 @@ export function QrPreview({
   return (
     <canvas
       ref={canvasRef}
-      className="mx-auto block h-auto w-full max-w-xs"
+      className="mx-auto block h-auto w-full"
       role="img"
       aria-label="QR code preview"
       aria-busy={status === "editing"}

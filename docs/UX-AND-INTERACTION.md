@@ -10,12 +10,14 @@ Desktop:
 
 ```text
 Compact header
-Payload type + type-specific input | Large live preview
-Primary Download PNG             | Customize (collapsed)
+Payload type + input | Live preview + export | Customize
 ```
 
-Mobile: payload type → input → preview → visible export action. Supporting
-explanation and FAQ follow the generator.
+Wide screens keep the three columns side by side. Narrower desktop stacks
+Customize under the preview and scrolls that panel in place so the code stays
+visible. Mobile: payload type → input → preview → export. Opening Customize
+keeps a compact sticky preview plus export. The homepage is the tool surface;
+legal pages hold policy copy.
 
 ## Quick path and defaults
 
@@ -60,11 +62,12 @@ restores URL defaults.
 
 ## Mobile, keyboard, and performance
 
-Input precedes preview on mobile and export remains reachable without scrolling
-through marketing copy. All tabs, disclosures, and color controls are labeled
-and keyboard usable. Core serializer/preview loads first; logo/customization
-helpers load on demand. No payload, logo, preview, or export leaves the
-browser.
+Input precedes preview on mobile and export remains reachable without leaving
+the tool surface. Style changes must stay visible on the live preview without
+scrolling the code off-screen. All tabs, disclosures, and color controls are
+labeled and keyboard usable. Core serializer/preview loads first;
+logo/customization helpers load on demand. No payload, logo, preview, or export
+leaves the browser.
 
 ## Release acceptance
 

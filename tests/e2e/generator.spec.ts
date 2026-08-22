@@ -55,5 +55,30 @@ test.describe("generator happy path", () => {
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeInViewport();
     await expect(page.locator("summary", { hasText: "Customize" })).toBeInViewport();
   });
+
+  test("keeps the preview visible while customizing on desktop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto("/");
+    await page.locator("#payload-url").fill("https://example.com/style");
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeVisible();
+
+    await page.locator("summary", { hasText: "Customize" }).click();
+    await page
+      .getByRole("group", { name: "Corner style" })
+      .getByRole("radio", { name: "Rounded" })
+      .click();
+    const finder = page.locator("#qr-finder-radius");
+    await expect(finder).toBeVisible();
+    await finder.evaluate((node) =>
+      node.scrollIntoView({ block: "end", inline: "nearest" }),
+    );
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
+    await page.locator("#qr-logo").evaluate((node) =>
+      node.scrollIntoView({ block: "end", inline: "nearest" }),
+    );
+    await expect(page.getByRole("img", { name: "QR code preview" })).toBeInViewport();
+  });
 });
 
