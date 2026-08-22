@@ -11,8 +11,8 @@ export const LOGO_COVERAGE_HEURISTIC = {
 } as const;
 
 export const QUIET_ZONE_HEURISTIC = {
-  version: 1,
-  warnBelow: 4,
+  version: 2,
+  warnBelow: 2,
 } as const;
 
 export const TRANSPARENT_BACKGROUND_HEURISTIC = {
@@ -25,7 +25,7 @@ export const WARNING_COPY = {
   logoCoverage:
     "The logo covers a large part of the code. This warning is a heuristic, not proof that a scan will succeed or fail.",
   quietZone:
-    "The quiet zone is smaller than four modules. This warning is a heuristic, not proof that a scan will succeed or fail.",
+    "The quiet zone is smaller than two modules. This warning is a heuristic, not proof that a scan will succeed or fail.",
   transparentBackground:
     "A transparent background has no contrast of its own. This warning is a heuristic, not proof that a scan will succeed or fail.",
 } as const;

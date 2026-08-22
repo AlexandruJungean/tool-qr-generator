@@ -214,7 +214,7 @@ export function TermsEn() {
         </p>
         <p>
           Four quiet-zone modules is the proposed default. You may reduce it;
-          a warning appears below four. That warning is a heuristic. It is
+          a warning appears below two. That warning is a heuristic. It is
           not a scan guarantee.
         </p>
       </Article>

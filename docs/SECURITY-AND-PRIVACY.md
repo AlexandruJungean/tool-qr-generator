@@ -61,7 +61,7 @@ These limits are security bounds, not marketing claims.
 
 ## Scan-compatibility claims
 
-- Four quiet-zone modules is the proposed default. Values below four raise a
+- Four quiet-zone modules is the proposed default. Values below two raise a
   warning heuristic.
 - Contrast, logo-coverage, and transparent-background warnings use
   deterministic tested calculations and are labeled as heuristics, not

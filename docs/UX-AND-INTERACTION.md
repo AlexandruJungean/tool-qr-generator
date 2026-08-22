@@ -48,7 +48,7 @@ rounding, quiet zone, and raster logo add/remove with size and corner
 rounding. Rounded modules join adjacent neighbors without visible seam
 lines. A center logo omits overlapping data modules instead of clipping
 them. Error correction sits with the other Customize fields. Four quiet-zone modules is the
-proposed default; smaller values are allowed and raise a warning heuristic.
+proposed default; values below two modules raise a warning heuristic.
 Contrast/logo/quiet-zone/transparent-background warnings remain visible
 heuristics.
 

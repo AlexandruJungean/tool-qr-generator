@@ -26,7 +26,7 @@ test.describe("generator failure paths", () => {
     await expect(page.locator("#qr-foreground-hex")).toHaveValue("#181818");
   });
 
-  test("rejects an SVG logo and warns when the quiet zone is below 4", async ({
+  test("rejects an SVG logo and warns when the quiet zone is below 2", async ({
     page,
   }) => {
     await page.goto("/");
@@ -40,9 +40,9 @@ test.describe("generator failure paths", () => {
     });
     await expect(page.getByText(/svg or markup logo input is not allowed/i)).toBeVisible();
 
-    await page.locator("#qr-quiet-zone").fill("2");
-    await expect(page.locator("#qr-quiet-zone")).toHaveValue("2");
-    await expect(page.getByText(/quiet zone is smaller than four/i)).toBeVisible();
+    await page.locator("#qr-quiet-zone").fill("1");
+    await expect(page.locator("#qr-quiet-zone")).toHaveValue("1");
+    await expect(page.getByText(/quiet zone is smaller than two/i)).toBeVisible();
   });
 
   test("shows a contrast heuristic when colors are too similar", async ({

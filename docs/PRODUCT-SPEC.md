@@ -77,8 +77,8 @@ construct payload strings directly.
 
 ## Scan-compatibility guidance
 
-- Four quiet-zone modules is the proposed default. Smaller values are allowed
-  and raise a warning heuristic.
+- Four quiet-zone modules is the proposed default. Values below two modules
+  raise a warning heuristic.
 - Contrast, logo-coverage, and transparent-background warnings use
   deterministic documented thresholds.
 - Warnings are heuristics; they do not prove success or failure.

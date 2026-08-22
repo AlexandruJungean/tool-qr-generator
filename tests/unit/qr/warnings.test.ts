@@ -85,25 +85,26 @@ describe("compatibility warning heuristics", () => {
     ).toBeGreaterThan(LOGO_COVERAGE_HEURISTIC.warnAbove);
   });
 
-  it("uses a versioned quiet-zone threshold below four modules", () => {
-    expect(QUIET_ZONE_HEURISTIC.version).toBe(1);
-    expect(
-      evaluateCompatibilityWarnings({
-        foreground: "#181818",
-        background: "#FFFFFF",
-        quietZoneModules: 4,
-      }),
-    ).toEqual([]);
+  it("uses a versioned quiet-zone threshold below two modules", () => {
+    expect(QUIET_ZONE_HEURISTIC.version).toBe(2);
+    expect(QUIET_ZONE_HEURISTIC.warnBelow).toBe(2);
     expect(
       evaluateCompatibilityWarnings({
         foreground: "#181818",
         background: "#FFFFFF",
         quietZoneModules: 2,
       }),
+    ).toEqual([]);
+    expect(
+      evaluateCompatibilityWarnings({
+        foreground: "#181818",
+        background: "#FFFFFF",
+        quietZoneModules: 1,
+      }),
     ).toEqual([
       {
         kind: "quietZone",
-        version: 1,
+        version: 2,
         message: WARNING_COPY.quietZone,
         heuristic: true,
       },

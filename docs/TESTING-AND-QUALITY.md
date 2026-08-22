@@ -39,7 +39,7 @@ bidi/control characters where relevant.
 
 ## Warning and scan-compatibility matrix
 
-- A quiet zone below four modules is allowed and raises a versioned warning
+- A quiet zone below two modules is allowed and raises a versioned warning
   heuristic in models, controls, previews, and exports.
 - Contrast, logo-coverage, and transparent-background warning thresholds are
   deterministic, boundary tested, and versioned with their fixtures. Copy
