@@ -13,6 +13,7 @@ export const OPERATOR = {
   countryEn: "Romania",
   countryRo: "România",
   portfolio: "https://alexjungean.com",
+  toolsIndex: "https://alexjungean.com/tools",
   contactPage: "https://alexjungean.com/contact",
 } as const;
 

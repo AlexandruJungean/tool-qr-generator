@@ -4,7 +4,9 @@ test.describe("supporting content", () => {
   test("keeps the homepage on the generator", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#payload-url")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "QR Generator" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "QR Generator" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Other tools" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "QR Generator" })).toHaveCount(1);
     await expect(page.getByRole("heading", { name: "Questions" })).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "About this generator" }),
