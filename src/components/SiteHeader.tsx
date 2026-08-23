@@ -1,3 +1,5 @@
+/* Document navigation only: Next <Link> prefetches over connect-src, which is 'none'. */
+/* eslint-disable @next/next/no-html-link-for-pages -- keep tool routes fetch-free */
 /* eslint-disable @next/next/no-img-element -- next/image optimization would fetch */
 import { OPERATOR, SERVICE } from "@/lib/legal";
 

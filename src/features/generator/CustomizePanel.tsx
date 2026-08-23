@@ -73,14 +73,14 @@ export function CustomizePanel({
   removeLogo: () => void;
 }) {
   return (
-    <details
-      className="rounded-lg bg-white/[0.03] p-4"
-      open={open}
-      onToggle={(event) =>
-        onOpenChange((event.currentTarget as HTMLDetailsElement).open)
-      }
-    >
-      <summary className="cursor-pointer font-display text-base font-semibold">
+    <details className="rounded-lg bg-white/[0.03] p-4" open={open}>
+      <summary
+        className="cursor-pointer font-display text-base font-semibold"
+        onClick={(event) => {
+          event.preventDefault();
+          onOpenChange(!open);
+        }}
+      >
         Customize
       </summary>
       <div className="mt-3 space-y-3">

@@ -87,8 +87,14 @@ test.describe("accessibility", () => {
     page,
   }) => {
     await page.goto("/");
+    await expect(page.locator("#payload-url")).toBeFocused();
     await page.locator("summary", { hasText: "Customize" }).focus();
     await page.keyboard.press("Enter");
+    await expect(
+      page.locator("details").filter({
+        has: page.locator("summary", { hasText: /^Customize$/ }),
+      }),
+    ).toHaveAttribute("open");
     await expect(page.locator("#qr-foreground")).toBeVisible();
     await expect(page.locator("#qr-foreground-hex")).toHaveAttribute(
       "aria-label",

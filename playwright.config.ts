@@ -8,6 +8,8 @@ const extraLibDirs = [
   process.env.PLAYWRIGHT_LD_LIBRARY_PATH,
   "/tmp/pw-libs/usr/lib/x86_64-linux-gnu",
   "/tmp/pw-libs/lib/x86_64-linux-gnu",
+  "/tmp/pw-libs/root/usr/lib/x86_64-linux-gnu",
+  "/tmp/pw-libs/root/lib/x86_64-linux-gnu",
 ].filter((dir): dir is string => typeof dir === "string" && fs.existsSync(dir));
 if (extraLibDirs.length > 0) {
   process.env.LD_LIBRARY_PATH = [...extraLibDirs, process.env.LD_LIBRARY_PATH ?? ""]
