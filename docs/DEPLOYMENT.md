@@ -3,42 +3,41 @@
 ## Current status
 
 Production is `https://qr.alexjungean.com` on the Netlify site `qrmint-134`.
-`netlify.toml` remains comment-only; the official Next.js Runtime applied
-automatically. Promotion without rebuild was rehearsed with
-`restoreSiteDeploy`. CI, `.github`, and Git-linked auto-publish remain absent.
-Site identity and deploy hashes are in [STATUS.md](STATUS.md).
 
-Local development uses `npm run dev`. The MVP has no runtime environment
-variables, credentials, analytics, telemetry, database, auth, object storage,
-Supabase, Cloudflare R2, dynamic destinations, or server generation. Do not
-provision remote services or add dormant credentials.
+**Static export (2026-11-26).** `next.config.ts` sets `output: "export"`;
+`npm run build` writes the complete site to `out/`. There is no server
+handler and no Netlify Function, so page views never invoke a function and
+are served from the CDN (before this change every page view hit
+`___netlify-server-handler`, with ~3 s cold starts). Security headers ship in
+`public/_headers` → `out/_headers`; `tests/unit/static-headers.test.ts` and the
+e2e header check guard them. CI, `.github`, and Git-linked auto-publish remain
+absent. Site identity and deploy hashes are in [STATUS.md](STATUS.md).
+
+Local development uses `npm run dev`. `npm start` serves the built `out/`
+with Netlify-style clean URLs and `_headers` (used by Playwright). The MVP has
+no runtime environment variables, credentials, analytics, telemetry,
+database, auth, object storage, Supabase, Cloudflare R2, dynamic
+destinations, or server generation. Do not provision remote services or add
+dormant credentials.
 
 ## Artifact rule
 
-Do not assume `.next` is a directly publishable Netlify folder. The OpenNext
-adapter provisions the server handler. Use a locked install and the Node
-version recorded in `package.json` (`engines.node` is `>=24`; the site env is
-`NODE_VERSION=24`).
+`out/` is the publishable artifact. Each release must:
 
-Each release must:
-
-1. build once from the reviewed commit;
+1. build once from the reviewed commit (`npm run build`);
 2. run lint, typecheck, unit/integration, browser, accessibility, privacy,
    hostile-input, export, and independent decode checks against that exact
-   immutable artifact;
+   `out/` directory;
 3. record the commit, lockfile digest, artifact digest, and Netlify deploy
    identity without recording credential values;
-4. create or verify a non-production deploy from that exact artifact without
-   rebuilding; and
-5. promote the same tested deploy identity to production without rebuilding.
+4. upload a draft deploy of exactly those bytes:
+   `netlify deploy --dir=out --no-build --site qrmint-134`; and
+5. promote the same deploy ID to production without rebuilding
+   (`POST /api/v1/sites/{site_id}/deploys/{deploy_id}/restore`).
 
-Do not use a release command that rebuilds while publishing. In particular,
-`netlify deploy --prod` is prohibited because it rebuilds. Official no-rebuild
-publish is Netlify Publish Deploy / `restoreSiteDeploy`.
-
-Do not activate `netlify.toml` (headers, plugins, redirects) until the built
-application and a deployed preview prove the exact policy. Keep every line
-commented until then.
+`netlify deploy --prod` without `--no-build` is prohibited because it
+rebuilds. After the first static deploy, confirm in Netlify observability
+that page requests show no `___netlify-server-handler` invocations.
 
 ## DNS
 

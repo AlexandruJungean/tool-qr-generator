@@ -41,16 +41,21 @@ const securityHeaders = [
   },
 ];
 
+// Production is a static export served straight from Netlify's CDN: no
+// server handler, so page views never invoke a function. Production headers
+// live in `public/_headers` (copied to `out/_headers`) and must match the
+// production values above; tests/unit/static-headers.test.ts checks them.
+// `headers()` cannot apply to an export, so it is only used by `next dev`.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: securityHeaders,
-      },
-    ];
-  },
+  output: "export",
+  ...(isDev
+    ? {
+        async headers() {
+          return [{ source: "/:path*", headers: securityHeaders }];
+        },
+      }
+    : {}),
 };
 
 export default nextConfig;

@@ -1,51 +1,16 @@
-# Intentionally comment-only and non-runnable.
+# Exact-artifact static export (same model as compress/convert/password).
+# There is no build command: preview and production upload the already-tested
+# `out/` directory with `netlify deploy --dir=out --no-build`, then promote that
+# deploy ID with restoreSiteDeploy. Git-triggered builds stay skipped.
 #
-# Do not add an active build, publish directory, functions block, headers block,
-# plugin, redirect, or environment setting until all activation gates in
-# docs/DEPLOYMENT.md pass.
-#
-# Activation requires application source, package manifest, committed lockfile,
-# a successful locked production build, passing serializer/security/privacy/
-# decode/browser tests, and review of current Netlify Next.js adapter guidance.
-#
-# Future production security-header baseline (keep every line commented until
-# the built application and deployed preview prove the exact policy):
-#
-# [[headers]]
-#   for = "/*"
-#   [headers.values]
-#     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'; media-src 'none'; manifest-src 'self'"
-#     X-Content-Type-Options = "nosniff"
-#     X-Frame-Options = "DENY"
-#     Referrer-Policy = "no-referrer"
-#     Permissions-Policy = "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), publickey-credentials-get=(), usb=()"
-#
-# `connect-src 'none'` enforces the no-egress tool-route contract. `img-src`
-# and `worker-src` permit only same-origin or locally created data/blob
-# resources needed for browser-local preview/export work. Static Next still
-# needs reviewed script/style 'unsafe-inline' for the framework bootstrap;
-# per-request nonces would force dynamic rendering. Do not add third-party
-# script origins or 'unsafe-eval'. `upgrade-insecure-requests` stays out of
-# next.config because the same header set is served on local HTTP e2e.
-#
-# Route-specific requirement for any future sensitive, tokenized, or
-# user-specific route (none exists in the MVP). Replace the example path with a
-# reviewed exact route; do not apply no-store/noindex globally to indexable
-# public pages:
-#
-# [[headers]]
-#   for = "/sensitive/*"
-#   [headers.values]
-#     Cache-Control = "no-store, max-age=0"
-#     Referrer-Policy = "no-referrer"
-#     X-Robots-Tag = "noindex, nofollow, noarchive"
-#
-# Never assume the framework output directory is directly publishable.
-#
-# Release invariant: build once, test the exact immutable artifact, and promote
-# that same Netlify deploy identity without rebuilding. Keep deployment
-# automation blocked until the exact-artifact promotion and rollback mechanisms
-# are verified in a non-production rehearsal.
-#
-# The MVP has no runtime environment values, analytics, telemetry, Supabase,
-# Cloudflare R2, storage, dynamic destinations, or server generation.
+# No server handler and no functions: page views are served from the CDN and
+# never invoke a Netlify Function. Security headers ship in `out/_headers`
+# (source: `public/_headers`); do not duplicate them here, because duplicate
+# Content-Security-Policy headers are AND-ed by browsers.
+
+[build]
+  publish = "out"
+  ignore = "exit 0"
+
+[build.environment]
+  NODE_VERSION = "24"

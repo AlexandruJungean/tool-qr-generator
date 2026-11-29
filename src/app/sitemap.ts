@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 import { PUBLIC_DOCUMENT_ROUTES } from "@/lib/legal";
 
 export default function sitemap(): MetadataRoute.Sitemap {
