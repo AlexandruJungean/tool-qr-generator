@@ -1,45 +1,59 @@
 # QR Generator
 
-A customizable static QR generator with a fully local, account-free creation path.
+Create static QR codes in the browser, style them, and export PNG or SVG. No account, no watermark, and
+nothing you type or upload leaves your device.
 
-**URL:** <https://qr.alexjungean.com>
+**Live:** <https://qr.alexjungean.com>
 
-> Create a QR code with standards-aware formatting and verification guidance.
+![QR Generator](public/og.png)
 
-No QR generator can guarantee successful scanning across every camera, app,
-screen, print process, material, damage level, or lighting condition.
+## What it does
 
-## MVP
+- Builds QR payloads for URL, text, email, phone, SMS, Wi-Fi, and vCard 4.0.
+- Updates a large preview as the content or the style changes.
+- Styles colors (including a transparent background), error correction, module and corner shapes, finder
+  rounding, and the quiet zone (four modules by default).
+- Accepts an optional JPEG, PNG, or WebP center logo, with control over fit and corner rounding. Data modules
+  under the logo are left out.
+- Warns about low contrast, heavy logo coverage, a small quiet zone, and transparent backgrounds.
+- Exports PNG and SVG.
 
-- Generate static QR payloads for URL, Text, Email, Phone, SMS, Wi-Fi, and
-  vCard 4.0. The exact serializer rules live in
-  [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md).
-- Update a large preview as content or style changes.
-- Configure colors (including a transparent background), error correction,
-  module/corner style (rounded modules join neighbors), finder rounding, logo
-  fit and corner rounding, and a quiet zone (default four modules). A center
-  logo omits overlapping data modules.
-- Accept an optional JPEG, PNG, or WebP center logo. Validate the file
-  signature, enforce byte/dimension/pixel bounds, then decode and re-encode
-  locally. Reject AVIF, SVG, and every other input format.
-- Show deterministic contrast, logo-coverage, quiet-zone, and transparent-
-  background warnings. These are heuristics, not scan guarantees.
-- Export PNG and restricted SVG without an account or watermark. SVG may
-  contain only generated QR geometry and embedded re-encoded raster data.
-- Keep payloads, logos, previews, and exports in browser memory only.
+## How it works
 
-## Stack and boundary
+```text
+form data (NFC-normalized)
+-> typed payload serializer
+-> QR encoder
+-> quiet-zone, contrast, and logo-coverage checks
+-> canvas/SVG preview
+-> local PNG or SVG export
+```
 
-Next.js App Router, TypeScript, and Tailwind CSS. Netlify hosts the static
-shell. Tool routes load same-origin bundled assets only: no analytics,
-telemetry, third-party scripts, runtime API calls, database, auth, or object
-storage.
+- Each payload type has its own pure serializer with golden fixtures and no DOM, storage, or network
+  dependency.
+- A logo is checked by file signature and by byte, dimension, and pixel limits, then decoded and re-encoded
+  locally before it is used. AVIF, SVG, and every other input format are rejected.
+- The exported SVG contains only generated QR geometry and the re-encoded logo.
+- The generator loads same-origin bundled assets only: no analytics, telemetry, third-party scripts, runtime
+  API calls, database, auth, or storage. Payloads, logos, previews, and exports stay in browser memory.
 
-## Local commands
+## Stack
+
+Next.js App Router, TypeScript, and Tailwind CSS, hosted on Netlify as a static shell. Tests use Vitest for
+units and components and Playwright with axe for end-to-end and accessibility checks.
+
+## Run locally
+
+Requires Node 24 or newer.
 
 ```bash
 npm install
 npm run dev
+```
+
+Checks:
+
+```bash
 npm run lint
 npm run typecheck
 npm test
@@ -47,39 +61,37 @@ npm run test:e2e
 npm run build
 ```
 
-Node `>=24`. Physical phone/print fixtures: `npm run physical:fixtures` (see
-[`docs/PHYSICAL-CHECKS.md`](docs/PHYSICAL-CHECKS.md)).
-
-## Remaining gates
-
-WebKit privacy e2e, representative physical phone/print checks, and the rest of
-the manual accessibility review. CI and Git-linked auto-publish stay off until
-explicitly authorized. Status and evidence:
-[`docs/STATUS.md`](docs/STATUS.md).
+`npm run verify` runs all of them in order.
 
 ## Documentation
 
-| Doc | Role |
+| Doc | What it covers |
 |---|---|
-| [Product spec](docs/PRODUCT-SPEC.md) | Scope, serializers, completion criteria |
+| [Product spec](docs/PRODUCT-SPEC.md) | Scope and the exact serializer rules |
 | [Architecture](docs/ARCHITECTURE.md) | Runtime flow and repository layout |
 | [Security and privacy](docs/SECURITY-AND-PRIVACY.md) | Trust boundary and threat model |
-| [UX](docs/UX-AND-INTERACTION.md) | First-page workflow and states |
-| [Branding](docs/BRANDING-AND-DESIGN-SYSTEM.md) | Tokens, typography, footer |
-| [SEO](docs/SEO-AND-CONTENT.md) | Metadata and content rules |
 | [Testing](docs/TESTING-AND-QUALITY.md) | Quality matrices and release checks |
-| [Deployment](docs/DEPLOYMENT.md) | Netlify artifact rule and future CI |
 | [Physical checks](docs/PHYSICAL-CHECKS.md) | Phone and print runbook |
-| [Status](docs/STATUS.md) | Current evidence and open work |
 
-## Footer
+## Limits
 
-Every public page renders `Developed by Alexandru Jungean` linking to
-<https://alexjungean.com>. Markup and tests are in
-[`docs/BRANDING-AND-DESIGN-SYSTEM.md`](docs/BRANDING-AND-DESIGN-SYSTEM.md).
+No QR generator can guarantee a successful scan across every camera, app, screen, print process, material,
+damage level, or lighting condition. The warnings are heuristics, not scan guarantees.
 
-## Outside the MVP
+Not included: dynamic QR codes, accounts, saved templates, batch CSV, API access, and PDF export.
 
-AVIF or SVG logo input, analytics, telemetry, storage, Supabase, Cloudflare R2,
-dynamic destinations, server-side generation, accounts, saved templates, batch
-CSV, API access, and PDF export.
+## Related tools
+
+Part of a set of free browser tools listed at [alexjungean.com/tools](https://alexjungean.com/tools):
+
+- [File Compression](https://compress.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-compression))
+- [File Conversion](https://convert.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-conversion))
+- [Password Generator](https://password.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-password-generator))
+- [Internet Speed Test](https://speed.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-internet-speed))
+
+## License
+
+Proprietary. The source is public so it can be read and reviewed; copying, modifying, or reusing it needs
+written permission. See [LICENSE](LICENSE).
+
+Built by [Alexandru Jungean](https://alexjungean.com).

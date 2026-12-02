@@ -92,11 +92,10 @@ is zero-config via the OpenNext adapter. Suggested UI values were
 |---|---|
 | Account | alex-jungean’s team (`alex-jungean`) |
 | Site name | `qrmint-134` |
-| Site ID | `985b39ce-5552-4d1f-902a-154d9808316f` |
 | Admin | https://app.netlify.com/projects/qrmint-134 |
 | Default hostname | `qrmint-134.netlify.app` |
 | Custom domain | `qr.alexjungean.com` |
-| Draft URL | https://6a81c9d178a7e7479d7dba78--qrmint-134.netlify.app |
+| Draft URL | https://<deploy-id>--qrmint-134.netlify.app |
 | Published deploy | `6a81c9d178a7e7479d7dba78` |
 | Published at | 2026-08-16T14:34:26.469Z |
 | Runtime | Next.js Runtime v5.15.13 (unpinned, automatic) |
